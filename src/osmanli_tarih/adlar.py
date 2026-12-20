@@ -34,7 +34,18 @@ _HICRI = {**{_anahtar(a): i + 1 for i, a in enumerate(hicri.AY_ADLARI)}, **_HICR
 _RUMI = {**{_anahtar(a): i + 1 for i, a in enumerate(rumi.AY_ADLARI)}, **_RUMI_EK}
 
 
+# Devlet Arşivleri (BOA) kataloglarındaki Hicrî ay kısaltmaları. Büyük-küçük
+# harf ve noktalı yazımlar önemlidir: S = Safer, Ş = Şâban; R = Rebîülâhir,
+# Ra = Rebîülevvel; C = Cemâziyelâhir, Ca = Cemâziyelevvel.
+KISALTMALAR = {
+    "M": 1, "S": 2, "Ra": 3, "R": 4, "Ca": 5, "C": 6,
+    "B": 7, "Ş": 8, "N": 9, "L": 10, "Za": 11, "Z": 12,
+}
+
+
 def hicri_ay(ad: str | int) -> int:
+    if isinstance(ad, str) and ad.strip().rstrip(".") in KISALTMALAR:
+        return KISALTMALAR[ad.strip().rstrip(".")]
     return _bul(ad, _HICRI, "Hicrî")
 
 
@@ -54,8 +65,16 @@ def _bul(ad: str | int, tablo: dict[str, int], takvim: str) -> int:
 
 
 def coz(metin: str) -> tuple[int, str, int]:
-    """"15 Şubat 1332" biçimindeki metni (gün, ay adı, yıl) olarak böler."""
+    """"15 Şubat 1332" ya da "29/Za/1306" biçimindeki metni (gün, ay, yıl) olarak böler."""
+    metin = metin.strip()
+    if "/" in metin:
+        parcalar = [p.strip() for p in metin.split("/")]
+        if len(parcalar) == 3 and parcalar[0].isdigit() and parcalar[2].isdigit():
+            return int(parcalar[0]), parcalar[1], int(parcalar[2])
     parcalar = metin.split()
+    if parcalar and _anahtar(parcalar[0]) == "fi":
+        parcalar = parcalar[1:]
+    parcalar = [p for p in parcalar if _anahtar(p) not in ("sene", "senesi", "sn")]
     if len(parcalar) < 3 or not parcalar[0].isdigit() or not parcalar[-1].isdigit():
         raise GecersizTarih(f"Tarih 'gün ay yıl' biçiminde olmalı: {metin!r}")
     return int(parcalar[0]), " ".join(parcalar[1:-1]), int(parcalar[-1])

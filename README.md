@@ -32,6 +32,14 @@ str(ot.miladi_to_hicri(date(1876, 8, 31)))    # "10 Şâban 1293"
 
 # Belgede haftanın günü yazıyorsa, aritmetik sonucu ona göre daralt:
 ot.hafta_gunuyle_esle(1300, "Rebîülevvel", 12, "Cuma")
+
+# Devlet Arşivleri katalog biçimi ve kısaltmaları (M, S, Ra, R, Ca, C, B, Ş, N, L, Za, Z):
+ot.metinden_cevir("29/Za/1306", "hicri")
+ot.metinden_cevir("fî 12 Rebîülevvel sene 1300", "hicri")
+
+# Bir belge metnindeki bütün tarih ifadelerini bul ve çevir:
+for b in ot.tarihleri_bul("... fî 12 Rebîülevvel sene 1300 ... 15 Şubat 1332 ..."):
+    print(b.metin, b.takvim, b.miladi, b.hata)
 ```
 
 Komut satırı:
@@ -40,7 +48,19 @@ Komut satırı:
 osmanli-tarih hicri "12 Rebîülevvel 1300" --gun Cuma
 osmanli-tarih rumi "15 Şubat 1332"
 osmanli-tarih miladi 1917-03-01
+osmanli-tarih hicri 29/Za/1306
+osmanli-tarih bul belge.txt                    # metindeki tarihleri listeler
+osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv
+osmanli-tarih tablo --bas 1200 --son 1342 -o muharrem.csv
 ```
+
+**Toplu çeviri:** CSV'deki bütün sütunlar korunur; sona `miladi`, `gun_adi`,
+`olasi_bas`, `olasi_son` ve `hata` sütunları eklenir. Ayırıcı (`,` `;` sekme)
+kendiliğinden tanınır. Çevrilemeyen satırlar silinmez, nedeni `hata` sütununa yazılır.
+
+**Karşılaştırma tablosu:** `veri/muharrem_1_1500.csv` her Hicrî yılın 1 Muharrem'ini
+Miladî ve Jülyen tarih, haftanın günü ve artık yıl bilgisiyle verir. Unat'ın kılavuzu
+gibi basılı tablolarla satır satır karşılaştırmak için hazırlanmıştır.
 
 Ay adları yazım farklarına dayanıklıdır: `Rebiülevvel`, `rebiulevvel`, `3`;
 `Teşrin-i Evvel`, `tesrinievvel`, `Ekim` aynı ayı verir.

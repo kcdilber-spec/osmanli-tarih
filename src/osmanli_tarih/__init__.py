@@ -2,11 +2,14 @@
 from .cevir import (GUN_ADLARI, Tarih, gun_adi, hafta_gunuyle_esle, hicri_to_miladi,
                     hicri_to_rumi, metinden_cevir, miladi_to_hicri, miladi_to_rumi,
                     olasi_aralik, rumi_to_hicri, rumi_to_julyen, rumi_to_miladi)
+from .bul import Bulgu, tarihleri_bul
 from .hatalar import GecersizTarih
+from .tablo import muharrem_tablosu
+from .toplu import csv_cevir
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
-    "GUN_ADLARI", "GecersizTarih", "Tarih", "gun_adi", "hafta_gunuyle_esle",
+    "Bulgu", "GUN_ADLARI", "GecersizTarih", "csv_cevir", "muharrem_tablosu", "tarihleri_bul", "Tarih", "gun_adi", "hafta_gunuyle_esle",
     "hicri_to_miladi", "hicri_to_rumi", "metinden_cevir", "miladi_to_hicri",
     "miladi_to_rumi", "olasi_aralik", "rumi_to_hicri", "rumi_to_julyen", "rumi_to_miladi",
 ]
