@@ -2,7 +2,7 @@
 
 Tanınan biçimler:
 - "12 Rebîülevvel 1300", "fî 12 Rebîülevvel sene 1300" (Hicrî ay adları)
-- "15 Şubat 1332", "1 Teşrîn-i Evvel 1320" (Rumî ay adları)
+- "15 Şubat 1332", "1 Teşrîn-i Evvel 1320" (Rumî ay adları; 1256 öncesi yıllar Malî sayılır)
 - "29/Za/1306", "29 Za 1306" (Devlet Arşivleri katalog kısaltmaları, Hicrî)
 
 Bulunan her ifade için takvim, çözümlenen tarih ve Miladî karşılık döner.
@@ -54,6 +54,8 @@ def _takvim_bul(ay: str) -> tuple[str, int] | None:
 def _cevir(takvim: str, yil: int, ay: int, gun: int) -> date:
     if takvim == "hicri":
         return cevir.hicri_to_miladi(yil, ay, gun)
+    if takvim == "mali":
+        return cevir.mali_to_miladi(yil, ay, gun)
     return cevir.rumi_to_miladi(yil, ay, gun)
 
 
@@ -77,6 +79,8 @@ def tarihleri_bul(metin: str) -> list[Bulgu]:
         if bulunan is None:
             continue
         takvim, ay = bulunan
+        if takvim == "rumi" and int(m["yil"]) < 1256:
+            takvim = "mali"   # 1840 öncesi Julyen ay adlı tarihler Malî takvimdir
         bulgular.append(_bulgu(m, takvim, int(m["gun"]), ay, int(m["yil"])))
 
     return sorted(bulgular, key=lambda b: b.baslangic)

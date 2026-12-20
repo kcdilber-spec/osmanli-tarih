@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from . import adlar, hicri, rumi
+from . import adlar, hicri, mali, rumi
 from ._jdn import gregorian_to_jdn, jdn_to_gregorian, jdn_to_julian
 
 GUN_ADLARI = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
@@ -55,6 +55,18 @@ def rumi_to_miladi(yil: int, ay: int | str, gun: int) -> date:
 
 def miladi_to_rumi(tarih: date) -> Tarih:
     return Tarih("rumi", *rumi.jdn_to_rumi(_date_to_jdn(tarih)))
+
+
+def mali_to_miladi(yil: int, ay: int | str, gun: int, sivis=None) -> date:
+    """Malî tarihi (1677-1925) Miladî'ye çevirir. 1256 ve sonrası Rumî ile aynıdır.
+
+    ``sivis`` verilirse varsayılan sıvış yılı listesinin yerine kullanılır.
+    """
+    return _jdn_to_date(mali.mali_to_jdn(yil, adlar.rumi_ay(ay), gun, sivis))
+
+
+def miladi_to_mali(tarih: date, sivis=None) -> Tarih:
+    return Tarih("mali", *mali.jdn_to_mali(_date_to_jdn(tarih), sivis))
 
 
 def rumi_to_julyen(yil: int, ay: int | str, gun: int) -> tuple[int, int, int]:
@@ -112,4 +124,6 @@ def metinden_cevir(metin: str, takvim: str) -> date:
         return hicri_to_miladi(yil, ay, gun)
     if takvim == "rumi":
         return rumi_to_miladi(yil, ay, gun)
-    raise ValueError("takvim 'hicri' ya da 'rumi' olmalı")
+    if takvim == "mali":
+        return mali_to_miladi(yil, ay, gun)
+    raise ValueError("takvim 'hicri', 'rumi' ya da 'mali' olmalı")

@@ -3,6 +3,7 @@
   osmanli-tarih hicri "12 Rebîülevvel 1300" --gun Cuma
   osmanli-tarih hicri 29/Za/1306
   osmanli-tarih rumi "15 Şubat 1332"
+  osmanli-tarih mali "1 Mart 1200"
   osmanli-tarih miladi 1917-03-01
   osmanli-tarih bul belge.txt
   osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv
@@ -15,7 +16,7 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from . import adlar, bul, cevir, tablo, toplu
+from . import adlar, bul, cevir, mali, tablo, toplu
 from .hatalar import GecersizTarih
 
 
@@ -31,6 +32,10 @@ def _tek(takvim: str, metin: str, gun_adi: str | None) -> None:
         return
     t = cevir.metinden_cevir(metin, takvim)
     print(f"Miladî: {t.isoformat()} ({cevir.gun_adi(t)})")
+    if takvim == "mali":
+        uyari = mali.uyari(adlar.coz(metin)[2])
+        if uyari:
+            print(f"Uyarı: {uyari}")
     if takvim == "hicri":
         gun, ay, yil = adlar.coz(metin)
         bas, son = cevir.olasi_aralik(yil, ay, gun)
@@ -48,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="osmanli-tarih",
                                 description="Osmanlı dönemi tarihlerini çevirir.")
     alt = p.add_subparsers(dest="komut", required=True)
-    for ad in ("hicri", "rumi", "miladi"):
+    for ad in ("hicri", "rumi", "mali", "miladi"):
         a = alt.add_parser(ad, help=f"Tek bir {ad} tarihi çevir")
         a.add_argument("tarih")
         if ad == "hicri":
@@ -58,7 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     t = alt.add_parser("toplu", help="CSV dosyasındaki tarih sütununu çevir")
     t.add_argument("dosya")
     t.add_argument("--sutun", required=True)
-    t.add_argument("--takvim", choices=["hicri", "rumi"], required=True)
+    t.add_argument("--takvim", choices=["hicri", "rumi", "mali"], required=True)
     t.add_argument("-o", "--cikti")
     m = alt.add_parser("tablo", help="Her Hicrî yılın 1 Muharrem tablosu (kılavuzla karşılaştırma)")
     m.add_argument("--bas", type=int, default=1)
@@ -66,7 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     m.add_argument("-o", "--cikti")
     a = p.parse_args(argv)
     try:
-        if a.komut in ("hicri", "rumi", "miladi"):
+        if a.komut in ("hicri", "rumi", "mali", "miladi"):
             _tek(a.komut, a.tarih, getattr(a, "gun", None))
         elif a.komut == "bul":
             metin = sys.stdin.read() if a.dosya == "-" else Path(a.dosya).read_text(encoding="utf-8")

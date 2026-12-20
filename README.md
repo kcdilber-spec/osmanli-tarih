@@ -30,6 +30,10 @@ ot.metinden_cevir("1 Mart 1256", "rumi")       # date(1840, 3, 13)
 str(ot.miladi_to_rumi(date(1917, 3, 1)))      # "1 Mart 1333"
 str(ot.miladi_to_hicri(date(1876, 8, 31)))    # "10 Şâban 1293"
 
+# 1840 öncesi Malî takvim (1677-1840); 1256 ve sonrası Rumî ile aynıdır:
+ot.mali_to_miladi(1200, "Mart", 1)            # date(1786, 3, 12)
+str(ot.miladi_to_mali(date(1800, 6, 1)))      # "20 Mayıs 1214"
+
 # Belgede haftanın günü yazıyorsa, aritmetik sonucu ona göre daralt:
 ot.hafta_gunuyle_esle(1300, "Rebîülevvel", 12, "Cuma")
 
@@ -47,6 +51,7 @@ Komut satırı:
 ```bash
 osmanli-tarih hicri "12 Rebîülevvel 1300" --gun Cuma
 osmanli-tarih rumi "15 Şubat 1332"
+osmanli-tarih mali "1 Mart 1200"               # sıvışa yakın yıllarda uyarı da verir
 osmanli-tarih miladi 1917-03-01
 osmanli-tarih hicri 29/Za/1306
 osmanli-tarih bul belge.txt                    # metindeki tarihleri listeler
@@ -80,7 +85,30 @@ belgedeki gün adına uyan adayları verir.
 - 1333 yılı Mart-Aralık on aydır; 1334 yılı 1 Ocak 1918'de başlar ve günler Miladî'dir.
 - Takvim 31 Aralık 1925'te (31 Kânûn-ı Evvel 1341) sona erer.
 
-**Henüz kapsanmayanlar:** 1840 öncesi Malî takvim (sıvış yılları), Rumî tarihlerin
+**Malî, 1677-1840:**
+- 4 Safer 1088 (8 Nisan 1677) fermanıyla başlar; paket ilk yıl olarak
+  1 Mart 1088 = Jülyen 1 Mart 1677'yi alır. Günler ve aylar Jülyen takvimidir,
+  yıl 1 Mart'ta başlar ve Şubat sonunda biter.
+- Yıl numarası, 1 Mart'ın içinde bulunduğu Hicrî yılın numarasıdır. Hicrî yıl
+  ~11 gün kısa olduğundan yaklaşık 33 yılda bir numara atlanır: **sıvış yılı**.
+- Bu kurala göre sıvış yılları **1121, 1154, 1188, 1221, 1255**. Atlanan bir yıl
+  girilirse hata verilir.
+- 1872'de yıl 1289 yerine 1288 yazıldı (1 Mart 1288 = 3 Muharrem 1289) ve
+  eşitleme bırakıldı. Bu yüzden 1256'dan itibaren Malî = Rumî'dir.
+- Kaynaklar: kural, başlangıç, 1255 ve 1288 sıvışları için A. Necati Akgür,
+  "Takvim", *TDV İslâm Ansiklopedisi*; 1 Mart 1256 = 9 Muharrem 1256 = 13 Mart 1840
+  için Özsaray (2019), *Hazine-i Evrak* I.
+
+**Belirsiz olan:** Halil Sahillioğlu ("Sıvış Yılı Buhranları") sıvış yıllarını
+1121, 1155, 1189, 1222, 1256 olarak verir; kuralla hesaplanan 1154, 1188 ve 1221'den
+birer fazla. İki liste yalnızca 1742, 1775 ve 1807 yılbaşlarında ayrışır. Farkın
+nedeni (aritmetik Hicrî sapması, atlamanın uygulanma tarihi ya da etiketleme)
+belgelerle doğrulanmadı. Sahillioğlu'nun sırasını kullanmak için:
+`ot.mali_to_miladi(1154, 3, 1, sivis=mali.SAHILLIOGLU_SIVIS[:-1])`. Komşu yıllar
+için `mali.uyari(yil)` açıklama döndürür. Ayrıca 1709, 1774 ve 1807'de 1 Muharrem,
+1 Mart'a 1-2 gün yakın olduğundan aritmetik Hicrî takvim yılı kaydırabilir.
+
+**Henüz kapsanmayanlar:** Rumî tarihlerin
 Hicrî yıl numaralarıyla karıştırıldığı belgeler, Ümmü'l-Kurâ ya da gözleme dayalı
 Hicrî tablolar.
 
