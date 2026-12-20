@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "Bu yazılımı kullanırsanız lütfen aşağıdaki biçimde atıf yapın."
+title: "osmanli-tarih: Osmanlı dönemi Hicrî ve Rumî tarih çevirici"
+type: software
+version: 0.1.0
+date-released: 2026-12-20
+license: MIT
+authors:
+  - family-names: Dilber
+    given-names: Kadir Can
+    affiliation: "Kırşehir Ahi Evran Üniversitesi"
+keywords: [ottoman, hijri, rumi, calendar, digital humanities]

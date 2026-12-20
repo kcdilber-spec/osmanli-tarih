@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "osmanli-tarih"
+version = "0.1.0"
+description = "Osmanlı dönemi Hicrî ve Rumî (Malî) tarihlerini Miladî takvime çevirir"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Kadir Can Dilber" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["ottoman", "hijri", "rumi", "calendar", "digital humanities", "osmanlıca", "takvim"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Intended Audience :: Science/Research",
+  "Topic :: Sociology :: History",
+  "Natural Language :: Turkish",
+]
+
+[project.scripts]
+osmanli-tarih = "osmanli_tarih.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
