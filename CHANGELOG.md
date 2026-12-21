@@ -5,6 +5,19 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+- `veri/mali_yil_etiketleri.csv` ve `tests/test_mali_yil_etiketleri.py`: 13 Malî
+  yıl için kaynaklı yılbaşı ya da sıvış kaydı; her satırda doğrulama durumu
+  (dogrulandi, kismen, celiskili, dogrulanamadi). Satırlar yapay zekâ aracıyla
+  derlenmiş bir karşılaştırma formundan alındı ve her kaynak ayrıca açılıp
+  denetlendi; tarihçi denetimi değildir. 8 doğrulanmış ya da kısmen doğrulanmış
+  satır varsayılan modelle uyuşuyor; çelişkili 4 satır pakette zaten belirsiz
+  işaretli.
+- `veri/dogrulama.csv`'ye 7 kaynağı denetlenmiş satır (toplam 26): 1 Mart 1254
+  = 13 Mart 1839 (darphane defteri, 1840 öncesi ilk Malî gün eşleşmesi),
+  1 Muharrem 1100 ve 1255, 29 Safer 1300 ile 1 Rebîülevvel 1300, Kānûn-ı Esâsî
+  için BOA atfı ve TTK kılavuzunun haftanın günüyle düzeltilmiş 1580 örneği.
+
 ## [0.5.1] - 2026-12-21
 
 İkinci bağımsız hakem raporundaki (21 Aralık 2026) 0.5.1 kabul kapısı (bölüm

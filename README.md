@@ -267,7 +267,7 @@ SHA-256 özetleriyle listeler.
    `tests/test_hakem_raporu_2.py` iki bağımsız hakem raporundaki (21.12.2026)
    karşı örnekleri beklenen durum ve alanlarıyla içerir.
 2. **Kaynaklı tarihler** (`veri/dogrulama.csv`): yayımlanmış kaynaklarda karşılığı
-   verilen 19 tarih (5'i birincil ya da birincil çeviri, 14'ü ikincil); her satırda eser, sayfa, belge numarası, URL/DOI, tarih
+   verilen 26 tarih; her satırda eser, sayfa, belge numarası, URL/DOI, tarih
    rejimi (Gregoryen/Jülyen), transkripsiyon ve kaynak türü (birincil/ikincil).
    Rumî ve Malî satırlar tam tutmalı, Hicrî satırlarda kaynaktaki gün olası
    aralıkta kalmalıdır.
@@ -278,31 +278,49 @@ SHA-256 özetleriyle listeler.
    Jülyen gün karşılığının uygulanışını doğrular; tarihî gözlem takvimini ya da
    Rumî/Malî **yıl etiketlerini** doğrulamaz.
 
+4. **Kaynaklı Malî yıl etiketleri** (`veri/mali_yil_etiketleri.csv`,
+   `tests/test_mali_yil_etiketleri.py`): 1088-1256 arasında 13 Malî yıl için
+   yılbaşının hangi Jülyen yılına düştüğü ya da yılın atlandığı. Satırlar yapay
+   zekâ aracıyla derlenmiş bir karşılaştırma formundan alındı; her kaynak ayrıca
+   açılıp denetlendi. 7 satır doğrulandı, 1 satır kısmen doğrulandı ve bu 8
+   satır varsayılan modelle uyuşuyor. 4 satırda kaynaklar çelişiyor (1154/1155,
+   1189, 1255) ve paket bu yılları zaten `belirsiz`, `profil-disi` ya da
+   `cozulemedi` işaretliyor; 1 satır doğrulanamadı. **Bu bir tarihçi denetimi
+   değildir.**
+
 Gidiş-dönüş testleri kendi içinde tutarlılığı gösterir, tarihsel doğruluğu
-kanıtlamaz. **1677-1840 Malî dönemi için dış kaynaklı bir doğrulama satırı
-henüz yoktur**; tablodaki tek Malî satır (1288/1872) Rumî döneme aittir.
+kanıtlamaz. 1840 öncesi Malî dönem için tabloda tek bir gün eşleşmesi var
+(1 Mart 1254 = 13 Mart 1839, darphane defterine atıfla); öteki kanıtlar yıl
+düzeyindedir.
 
 | Olay | Kaynaktaki tarih | Kaynağa göre Miladî | Paketin sonucu | Fark (gün) | Kaynak türü |
 |---|---|---|---|---|---|
 | 4 Safer 1088 tarihli Malî takvim fermanı | 4 Safer 1088 (Hicrî) | 08.04.1677 | 08.04.1677 | 0 | ikincil |
 | Takvîm-i Vekāyi ilk sayısı | 25 Cemâziyelevvel 1247 (Hicrî) | 01.11.1831 | 01.11.1831 | 0 | ikincil |
-| Rumî takvimin başlangıcı | 1 Mart 1256 (Rumî) | 13.03.1840 | 13.03.1840 | 0 | ikincil |
-| Rumî takvimin başlangıcı | 9 Muharrem 1256 (Hicrî) | 13.03.1840 | 13.03.1840 | 0 | ikincil |
+| Rumî takvimin başlangıcı (1 Mart 1256) | 1 Mart 1256 (Rumî) | 13.03.1840 | 13.03.1840 | 0 | ikincil |
+| Rumî takvimin başlangıcı (9 Muharrem 1256) | 9 Muharrem 1256 (Hicrî) | 13.03.1840 | 13.03.1840 | 0 | ikincil |
 | 1 Mart 1257 = 19 Muharrem 1257 | 19 Muharrem 1257 (Hicrî) | 13.03.1841 | 13.03.1841 | 0 | ikincil |
 | 1 Mart 1258 = 30 Muharrem 1258 | 30 Muharrem 1258 (Hicrî) | 13.03.1842 | 13.03.1842 | 0 | ikincil |
-| 1288 sıvışı | 1 Mart 1288 (Malî) | 13.03.1872 | 13.03.1872 | 0 | ikincil |
-| 1288 sıvışı | 3 Muharrem 1289 (Hicrî) | 13.03.1872 | 13.03.1872 | 0 | ikincil |
-| Kānûn-ı Esâsî'nin ilanı | 11 Kânûn-ı Evvel 1292 (Rumî) | 23.12.1876 | 23.12.1876 | 0 | birincil (çeviri) |
-| Kānûn-ı Esâsî'nin ilanı | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 | birincil (çeviri) |
-| Gazete künyesi | 7 Nisan 1327 (Rumî) | 20.04.1911 | 20.04.1911 | 0 | ikincil (görsel) |
-| Gazete künyesi | 21 Rebîülâhir 1329 (Hicrî) | 20.04.1911 | 21.04.1911 | +1 | ikincil (görsel) |
+| 1288 sıvışı (1 Mart 1288) | 1 Mart 1288 (Malî) | 13.03.1872 | 13.03.1872 | 0 | ikincil |
+| 1288 sıvışı (3 Muharrem 1289) | 3 Muharrem 1289 (Hicrî) | 13.03.1872 | 13.03.1872 | 0 | ikincil |
+| Kānûn-ı Esâsî'nin ilanı (Rumî) | 11 Kânûn-ı Evvel 1292 (Rumî) | 23.12.1876 | 23.12.1876 | 0 | birincil (çeviri) |
+| Kānûn-ı Esâsî'nin ilanı (Hicrî) | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 | birincil (çeviri) |
+| Gazete künyesi (Rumî) | 7 Nisan 1327 (Rumî) | 20.04.1911 | 20.04.1911 | 0 | ikincil (görsel) |
+| Gazete künyesi (Hicrî) | 21 Rebîülâhir 1329 (Hicrî) | 20.04.1911 | 21.04.1911 | +1 | ikincil (görsel) |
 | 1917 düzeltmesinden önceki son gün | 15 Şubat 1332 (Rumî) | 28.02.1917 | 28.02.1917 | 0 | ikincil |
 | 1917 düzeltmesinden sonraki ilk gün | 1 Mart 1333 (Rumî) | 01.03.1917 | 01.03.1917 | 0 | ikincil |
 | 1334 yılının ilk günü | 1 Kânûn-ı Sânî 1334 (Rumî) | 01.01.1918 | 01.01.1918 | 0 | ikincil |
 | 364 sayılı Kanun (Cumhuriyetin ilanı) | 29 Teşrîn-i Evvel 1339 (Rumî) | 29.10.1923 | 29.10.1923 | 0 | ikincil |
-| 698 sayılı Kanun'un kabulü | 26 Kânûn-ı Evvel 1341 (Rumî) | 26.12.1925 | 26.12.1925 | 0 | birincil |
-| 698 sayılı Kanun'un kabulü | 9 Cemâziyelâhir 1344 (Hicrî) | 26.12.1925 | 25.12.1925 | -1 | birincil |
-| 698 sayılı Kanun, md. 2: Rumî takvimin son günü | 31 Kânûn-ı Evvel 1341 (Rumî) | 31.12.1925 | 31.12.1925 | 0 | birincil |
+| 698 sayılı Kanun'un kabulü (Rumî) | 26 Kânûn-ı Evvel 1341 (Rumî) | 26.12.1925 | 26.12.1925 | 0 | birincil |
+| 698 sayılı Kanun'un kabulü (Hicrî) | 9 Cemâziyelâhir 1344 (Hicrî) | 26.12.1925 | 25.12.1925 | -1 | birincil |
+| 698 sayılı Kanun, madde 2: Rumî takvimin son günü | 31 Kânûn-ı Evvel 1341 (Rumî) | 31.12.1925 | 31.12.1925 | 0 | birincil |
+| 1 Muharrem 1100 | 1 Muharrem 1100 (Hicrî) | 26.10.1688 | 26.10.1688 | 0 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| 1 Mart 1254 (Darphane defteri) | 1 Mart 1254 (Malî) | 13.03.1839 | 13.03.1839 | 0 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| 1 Muharrem 1255 | 1 Muharrem 1255 (Hicrî) | 17.03.1839 | 17.03.1839 | 0 | ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| Kānûn-ı Esâsî'nin ilanı (BOA atfı) | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| Safer 1300'ün son günü | 29 Safer 1300 (Hicrî) | 09.01.1883 | 09.01.1883 | 0 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| 1 Rebîülevvel 1300 (Mecmûa-i Fünûn) | 1 Rebîülevvel 1300 (Hicrî) | 10.01.1883 | 10.01.1883 | 0 | birincil (süreli yayın) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| TTK kılavuzu örneği (haftanın günüyle) | 4 Zilhicce 987 (Hicrî) | 31.01.1580 | 01.02.1580 | +1 | ikincil (resmî kurum kılavuzu); yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
 
 Tablo `PYTHONPATH=src python dev/dogrulama_tablosu.py` ile yeniden üretilir.
 Hicrî satırlardaki bir günlük farklar beklenen sonuçtur: tablo takvimi ayın başını
@@ -346,9 +364,12 @@ türlerine göre farklı kullanım gelenekleri ayrıca değerlendirilmelidir.
 
 ## Bilinen sınırlar ve açık işler
 
-- **Malî 1677-1840 belgeyle doğrulanmadı.** Sıvış yılları ve özellikle 1839-1840
-  geçişi birincil belgelerle, Unat'ın kılavuzu ve *Takvîmü's-Sinîn* tablolarıyla
-  karşılaştırılmalı. Bu, bir tarihçinin denetimini gerektirir.
+- **Malî 1677-1840 tarihçi denetiminden geçmedi.** Yıl düzeyinde 8 kaynaklı
+  satır varsayılan modelle uyuşuyor, ama 1742, 1775 ve 1839-1840 çevresinde
+  kaynaklar çelişiyor: Sahillioğlu s. 102 sıvış yılı olarak 1155, 1189, 1222 ve
+  1256'yı yazarken Gemici'nin yayımladığı 1740 tarihli telhis 1154'ü, Akgür 1255'i
+  anar. Bu çelişki birincil belgelerle, Unat'ın kılavuzu ve *Takvîmü's-Sinîn*
+  tablolarıyla çözülmeli.
 - **Hicrî ±1-2 gün:** Tablo takvimi gözleme dayalı ay başlarını tam veremez.
   Belgede haftanın günü yazıyorsa `hafta_gunuyle_esle` ile daraltın.
 - **1917 ve 1918 düzenlemeleri** şimdilik ikincil kaynaklara dayanıyor; 1917
