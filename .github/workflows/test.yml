@@ -1,0 +1,55 @@
+name: Testler
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Birim testleri ve doğrulama tablosu
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+
+  capraz-denetim:
+    name: convertdate ile çapraz denetim (1700-1950)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install convertdate
+      - run: PYTHONPATH=src python dev/capraz_kontrol.py
+
+  paket:
+    name: Paket derleme
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Kurulu paketi dene
+        run: |
+          python -m pip install dist/*.whl
+          cd /tmp
+          osmanli-tarih rumi "15 Şubat 1332"
+          python -c "import osmanli_tarih as ot; assert str(ot.rumi_to_miladi(1256, 'Mart', 1)) == '1840-03-13'"

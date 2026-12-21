@@ -8,7 +8,7 @@ from .hatalar import GecersizTarih
 from .tablo import muharrem_tablosu
 from .toplu import csv_cevir
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __all__ = [
     "Bulgu", "GUN_ADLARI", "GecersizTarih", "csv_cevir", "muharrem_tablosu", "tarihleri_bul", "Tarih", "gun_adi", "hafta_gunuyle_esle",
     "hicri_to_miladi", "mali_to_miladi", "miladi_to_mali", "hicri_to_rumi", "metinden_cevir", "miladi_to_hicri",

@@ -1,12 +1,26 @@
 cff-version: 1.2.0
-message: "Bu yazılımı kullanırsanız lütfen aşağıdaki biçimde atıf yapın."
-title: "osmanli-tarih: Osmanlı dönemi Hicrî ve Rumî tarih çevirici"
+message: "Bu yazılımı kullanırsanız lütfen aşağıdaki biçimde atıf yapın. / If you use this software, please cite it as below."
+title: "osmanli-tarih: Osmanlı dönemi Hicrî, Rumî ve Malî tarih çevirici"
 type: software
-version: 0.3.0
-date-released: 2026-12-20
+version: 0.4.0
+date-released: 2026-12-21
 license: MIT
+repository-code: "https://github.com/kcdilber-spec/osmanli-tarih"
+abstract: >-
+  Osmanlı dönemi Hicrî (aritmetik), Rumî (1840-1925) ve Malî (1677-1840)
+  tarihlerini Miladî takvime ve birbirine çeviren, bağımlılığı olmayan bir
+  Python paketi. Arşiv katalog kısaltmalarını tanır, metindeki tarihleri bulur,
+  CSV dosyalarını toplu çevirir. Converts Ottoman-era Hijri, Rumi and fiscal
+  (Mali) dates to the Gregorian calendar and back.
 authors:
   - family-names: Dilber
     given-names: Kadir Can
     affiliation: "Kırşehir Ahi Evran Üniversitesi"
-keywords: [ottoman, hijri, rumi, calendar, digital humanities]
+keywords:
+  - ottoman
+  - hijri
+  - rumi
+  - mali
+  - calendar
+  - digital humanities
+  - osmanlıca

@@ -1,0 +1,14 @@
+{
+  "title": "osmanli-tarih: Osmanlı dönemi Hicrî, Rumî ve Malî tarih çevirici",
+  "upload_type": "software",
+  "description": "<p>Osmanlı dönemi Hicrî (aritmetik), Rumî (1840-1925) ve Malî (1677-1840) tarihlerini Miladî takvime ve birbirine çeviren, bağımlılığı olmayan bir Python paketi. Arşiv katalog kısaltmalarını tanır, metindeki tarihleri bulur ve CSV dosyalarını toplu çevirir.</p><p>A dependency-free Python package that converts Ottoman-era Hijri (arithmetic), Rumi (1840-1925) and fiscal Mali (1677-1840) dates to the Gregorian calendar and back.</p>",
+  "creators": [
+    {
+      "name": "Dilber, Kadir Can",
+      "affiliation": "Kırşehir Ahi Evran Üniversitesi"
+    }
+  ],
+  "license": "mit",
+  "language": "tur",
+  "keywords": ["ottoman", "hijri", "rumi", "mali", "calendar", "digital humanities", "osmanlıca", "takvim"]
+}
