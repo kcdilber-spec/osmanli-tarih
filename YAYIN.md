@@ -3,7 +3,7 @@
 Bu rehber osmanli-tarih'in herkese açık yayınını adım adım anlatır. Her adım
 depo sahibinin kararıdır; hiçbiri kendiliğinden yapılmaz.
 
-## 0. Yayından önce denetim (yapıldı, 0.5.2)
+## 0. Yayından önce denetim (ilk kez 0.5.2 için yapıldı)
 
 - [x] Lisans (MIT), README, CHANGELOG, CITATION.cff, .zenodo.json, SECURITY.md,
       CONTRIBUTING.md ve konu şablonları sürüm 0.5.2 ile tutarlı.
@@ -44,9 +44,9 @@ Hemen ardından:
 ## 3. Sürüm (release) ve etiket
 
 **Releases > Draft a new release**:
-- Tag: `v0.5.2` (yeni etiket, `main` üzerinde)
-- Title: `osmanli-tarih 0.5.2`
-- Açıklama: CHANGELOG.md'deki 0.5.2 ve 0.5.1 bölümleri.
+- Tag: `vX.Y.Z`, pyproject.toml'daki sürümle aynı (yeni etiket, `main` üzerinde)
+- Title: `osmanli-tarih X.Y.Z`
+- Açıklama: CHANGELOG.md'deki ilgili sürüm bölümü.
 - **Publish release**: `yayin.yml` çalışır; testler, etiket-sürüm denetimi ve
   derleme geçerse `pypi` ortamı onayınızı bekler.
 
@@ -58,7 +58,7 @@ Hemen ardından:
    sürümleri arşivler.
 3. Sürüm yayımlanınca Zenodo `.zenodo.json`'daki bilgilerle bir DOI verir.
 4. DOI'yi CITATION.cff'e (`doi:`) ve README'ye ekleyin; bu küçük bir sonraki
-   sürümle (0.5.3) yapılır. DOI alınmadan README'de DOI yazılmaz.
+   sürümle yapılır. DOI alınmadan README'de DOI yazılmaz.
 
 ## 5. Duyuru
 
@@ -75,7 +75,7 @@ enable private vulnerability reporting and create a `pypi` environment with
 yourself as required reviewer. 2) Optionally add a pending trusted publisher on
 PyPI (project `osmanli-tarih`, workflow `yayin.yml`, environment `pypi`).
 3) Enable the repository in Zenodo before releasing if you want a DOI.
-4) Publish a GitHub release tagged `v0.5.2`; the workflow tests, checks the
+4) Publish a GitHub release tagged `vX.Y.Z` (the version in pyproject.toml); the workflow tests, checks the
 tag against the package version, builds and waits for your approval before
 uploading to PyPI. 5) Add the DOI to CITATION.cff and README in a follow-up
 release.

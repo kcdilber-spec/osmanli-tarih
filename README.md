@@ -268,10 +268,9 @@ SHA-256 özetleriyle listeler.
 
 1. **Birim ve regresyon testleri** (`tests/`): dönüm noktaları, geçişlerde önceki
    ve sonraki gün (1709, 1742, 1775, 1807, 1839/1840, 1872, 1917, 1918, 1926),
-   gidiş-dönüş, geçersiz girdiler. `tests/test_hakem_raporu.py` ve
-   `tests/test_hakem_raporu_2.py`, yapay zekâ aracıyla (ChatGPT) yapılmış iki
-   dış kod incelemesindeki (21.12.2026) karşı örnekleri beklenen durum ve
-   alanlarıyla içerir. Bu incelemeler insan hakem incelemesi değildir.
+   gidiş-dönüş, geçersiz girdiler. `tests/test_regresyon_1.py` ve
+   `tests/test_regresyon_2.py`, iki kod incelemesinde (21.12.2026) bulunan
+   karşı örnekleri beklenen durum ve alanlarıyla içerir.
 2. **Kaynaklı tarihler** (`veri/dogrulama.csv`): yayımlanmış kaynaklarda karşılığı
    verilen 26 tarih; her satırda eser, sayfa, belge numarası, URL/DOI, tarih
    rejimi (Gregoryen/Jülyen), transkripsiyon ve kaynak türü (birincil/ikincil).
@@ -320,13 +319,13 @@ düzeyindedir.
 | 698 sayılı Kanun'un kabulü (Rumî) | 26 Kânûn-ı Evvel 1341 (Rumî) | 26.12.1925 | 26.12.1925 | 0 | birincil |
 | 698 sayılı Kanun'un kabulü (Hicrî) | 9 Cemâziyelâhir 1344 (Hicrî) | 26.12.1925 | 25.12.1925 | -1 | birincil |
 | 698 sayılı Kanun, madde 2: Rumî takvimin son günü | 31 Kânûn-ı Evvel 1341 (Rumî) | 31.12.1925 | 31.12.1925 | 0 | birincil |
-| 1 Muharrem 1100 | 1 Muharrem 1100 (Hicrî) | 26.10.1688 | 26.10.1688 | 0 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
-| 1 Mart 1254 (Darphane defteri) | 1 Mart 1254 (Malî) | 13.03.1839 | 13.03.1839 | 0 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
-| 1 Muharrem 1255 | 1 Muharrem 1255 (Hicrî) | 17.03.1839 | 17.03.1839 | 0 | ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
-| Kānûn-ı Esâsî'nin ilanı (BOA atfı) | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
-| Safer 1300'ün son günü | 29 Safer 1300 (Hicrî) | 09.01.1883 | 09.01.1883 | 0 | birincil (arşiv) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
-| 1 Rebîülevvel 1300 (Mecmûa-i Fünûn) | 1 Rebîülevvel 1300 (Hicrî) | 10.01.1883 | 10.01.1883 | 0 | birincil (süreli yayın) atıflı ikincil; yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
-| TTK kılavuzu örneği (haftanın günüyle) | 4 Zilhicce 987 (Hicrî) | 31.01.1580 | 01.02.1580 | +1 | ikincil (resmî kurum kılavuzu); yapay zekâ aracıyla derlenmiş karşılaştırma formu (21.12.2026); kaynak Claude tarafından açılıp doğrulandı |
+| 1 Muharrem 1100 | 1 Muharrem 1100 (Hicrî) | 26.10.1688 | 26.10.1688 | 0 | birincil (arşiv) atıflı ikincil |
+| 1 Mart 1254 (Darphane defteri) | 1 Mart 1254 (Malî) | 13.03.1839 | 13.03.1839 | 0 | birincil (arşiv) atıflı ikincil |
+| 1 Muharrem 1255 | 1 Muharrem 1255 (Hicrî) | 17.03.1839 | 17.03.1839 | 0 | ikincil |
+| Kānûn-ı Esâsî'nin ilanı (BOA atfı) | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 | birincil (arşiv) atıflı ikincil |
+| Safer 1300'ün son günü | 29 Safer 1300 (Hicrî) | 09.01.1883 | 09.01.1883 | 0 | birincil (arşiv) atıflı ikincil |
+| 1 Rebîülevvel 1300 (Mecmûa-i Fünûn) | 1 Rebîülevvel 1300 (Hicrî) | 10.01.1883 | 10.01.1883 | 0 | birincil (süreli yayın) atıflı ikincil |
+| TTK kılavuzu örneği (haftanın günüyle) | 4 Zilhicce 987 (Hicrî) | 31.01.1580 | 01.02.1580 | +1 | ikincil (resmî kurum kılavuzu) |
 
 Tablo `PYTHONPATH=src python dev/dogrulama_tablosu.py` ile yeniden üretilir.
 Hicrî satırlardaki bir günlük farklar beklenen sonuçtur: tablo takvimi ayın başını

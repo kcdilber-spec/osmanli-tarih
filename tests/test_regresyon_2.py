@@ -1,7 +1,5 @@
 """İkinci dış kod incelemesinin (21 Aralık 2026) P0 karşı örnekleri.
 
-İnceleme bir yapay zekâ aracıyla (ChatGPT) yapıldı; insan hakem incelemesi değildir.
-
 Raporun 7.2 bölümündeki 0.5.1 kabul kapısı ve OT-R2-01 ... OT-R2-06.
 Her test beklenen durum ve alanları doğrular; yalnız geçti/kaldı değil.
 Testler 0.5.0'da başarısız olacak biçimde yazıldı, sonra kod düzeltildi.

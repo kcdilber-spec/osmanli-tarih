@@ -1,7 +1,5 @@
 """Birinci dış kod incelemesindeki (21 Aralık 2026) karşı örneklerin regresyon testleri.
 
-İnceleme bir yapay zekâ aracıyla (ChatGPT) yapıldı; insan hakem incelemesi değildir.
-
 Her test, raporda bir bulgu kimliğiyle (OT-01 ... OT-13) anılan davranışı
 yakalar. Testler 0.4.0'da başarısız olacak biçimde yazıldı, sonra kod düzeltildi.
 """

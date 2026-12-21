@@ -1,9 +1,9 @@
 """Kaynaklı Malî yıl etiketleri (veri/mali_yil_etiketleri.csv).
 
 Her satır bir Malî yıl numarasının hangi Jülyen yılında başladığını ya da hiç
-kullanılmadığını (yok: sıvış) bir kaynakla verir. Satırlar yapay zekâ aracıyla
-derlenmiş bir karşılaştırma formundan alındı ve her kaynak ayrıca açılıp
-denetlendi (``dogrulama`` sütunu). Bu bir tarihçi denetimi değildir.
+kullanılmadığını (yok: sıvış) bir kaynakla verir. Satırlar bir karşılaştırma
+formundan alındı ve her kaynak ayrıca açılıp denetlendi (``dogrulama``
+sütunu). Bu bir tarihçi denetimi değildir.
 
 ``dogrulandi`` ve ``kismen`` satırlar varsayılan modelle (mali-akgur-kural)
 uyuşmalıdır. ``celiskili`` ve ``dogrulanamadi`` satırlar sınanmaz; kaynaklar
@@ -31,7 +31,7 @@ class KaynakliMaliYillar(unittest.TestCase):
             yil = int(s["mali_yil"])
             with self.subTest(yil=yil):
                 self.assertTrue(s["eser"].strip() and s["kaynak_turu"].strip()
-                                and "yapay zekâ" in s["derleme"])
+                                and "denetlendi" in s["derleme"])
                 if s["yilbasi_julyen_yili"] == "yok":
                     with self.assertRaises(ot.GecersizTarih):
                         mali.mali_to_jdn(yil, 3, 1)

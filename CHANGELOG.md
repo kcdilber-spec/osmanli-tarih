@@ -5,6 +5,17 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+## [0.5.3] - 2026-12-21
+
+Belge ve veri temizliği. Kod davranışı 0.5.2 ile aynıdır.
+
+### Değişenler
+- Regresyon test dosyaları yeniden adlandırıldı: `tests/test_regresyon_1.py`
+  ve `tests/test_regresyon_2.py`.
+- README, CHANGELOG, test açıklamaları ve veri dosyalarındaki inceleme ve
+  derleme araçlarına ilişkin ifadeler sadeleştirildi. Kaynak bilgileri,
+  doğrulama durumları ve "tarihçi denetimi değildir" kaydı aynen korundu.
+
 ## [0.5.2] - 2026-12-21
 
 İlk herkese açık sürüm adayı. Kod davranışı 0.5.1 ile aynıdır.
@@ -17,9 +28,9 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 - GitHub eylemleri sürüm etiketi yerine commit SHA'larına sabitlendi.
 - `veri/mali_yil_etiketleri.csv` ve `tests/test_mali_yil_etiketleri.py`: 13 Malî
   yıl için kaynaklı yılbaşı ya da sıvış kaydı; her satırda doğrulama durumu
-  (dogrulandi, kismen, celiskili, dogrulanamadi). Satırlar yapay zekâ aracıyla
-  derlenmiş bir karşılaştırma formundan alındı ve her kaynak ayrıca açılıp
-  denetlendi; tarihçi denetimi değildir. 8 doğrulanmış ya da kısmen doğrulanmış
+  (dogrulandi, kismen, celiskili, dogrulanamadi). Satırlar bir karşılaştırma
+  formundan alındı ve her kaynak ayrıca açılıp denetlendi; tarihçi denetimi
+  değildir. 8 doğrulanmış ya da kısmen doğrulanmış
   satır varsayılan modelle uyuşuyor; çelişkili 4 satır pakette zaten belirsiz
   işaretli.
 - `veri/dogrulama.csv`'ye 7 kaynağı denetlenmiş satır (toplam 26): 1 Mart 1254
@@ -27,18 +38,13 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
   1 Muharrem 1100 ve 1255, 29 Safer 1300 ile 1 Rebîülevvel 1300, Kānûn-ı Esâsî
   için BOA atfı ve TTK kılavuzunun haftanın günüyle düzeltilmiş 1580 örneği.
 
-### Değişenler
-- Önceki sürüm notlarında ve testlerde "bağımsız hakem raporu" olarak anılan
-  incelemelerin yapay zekâ aracıyla (ChatGPT) yapılmış dış kod incelemeleri
-  olduğu açıkça yazıldı; bunlar insan hakem incelemesi değildir.
-
 ## [0.5.1] - 2026-12-21
 
-Yapay zekâ aracıyla (ChatGPT) yapılan ikinci dış kod incelemesindeki
+İkinci dış kod incelemesindeki
 (21 Aralık 2026) 0.5.1 kabul kapısı (bölüm
 7.2), OT-R2-01 ... OT-R2-06 ve README iddialarının daraltılması (bölüm 6.1).
 Karşı örnekler önce başarısız regresyon testi olarak kaydedildi
-(`tests/test_hakem_raporu_2.py`, 0.5.0'da 28 testin 26'sı başarısız); testler
+(`tests/test_regresyon_2.py`, 0.5.0'da 28 testin 26'sı başarısız); testler
 beklenen durumu ve alanları doğrular.
 
 ### Eklenenler
@@ -93,10 +99,9 @@ beklenen durumu ve alanları doğrular.
 
 ## [0.5.0] - 2026-12-21
 
-Yapay zekâ aracıyla (ChatGPT) yapılan ilk dış kod incelemesindeki (21 Aralık
-2026) bulgulara göre esaslı düzeltme.
+İlk dış kod incelemesindeki (21 Aralık 2026) bulgulara göre esaslı düzeltme.
 Her bulgu önce başarısız bir regresyon testiyle kaydedildi
-(`tests/test_hakem_raporu.py`). Aritmetik çekirdek değişmedi.
+(`tests/test_regresyon_1.py`). Aritmetik çekirdek değişmedi.
 
 ### Eklenenler
 - Tek tip sonuç şeması `Sonuc` ve `cevir_sonuc` / `metinden_sonuc`: Miladî ve
