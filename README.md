@@ -27,7 +27,7 @@ belirsizliklerini açıkça yazan bir araç gerekiyor.
 
 ## Kurulum
 
-Python 3.9 veya üstü gerekir. Paketin başka bağımlılığı yoktur.
+Python 3.10 veya üstü gerekir. Paketin başka bağımlılığı yoktur.
 
 ```bash
 pip install osmanli-tarih
@@ -107,7 +107,7 @@ Paket üç yoldan sınanır:
    bağımsız [convertdate](https://pypi.org/project/convertdate/) kütüphanesiyle
    karşılaştırma (91.675 gün, uyuşmazlık 0).
 
-Testler her değişiklikte GitHub Actions'ta Python 3.9-3.13 ile çalışır.
+Testler her değişiklikte GitHub Actions'ta Python 3.10-3.14 ile çalışır.
 
 | Olay | Kaynaktaki tarih | Kaynağa göre Miladî | Paketin sonucu | Fark (gün) |
 |---|---|---|---|---|
@@ -211,7 +211,7 @@ Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
 **osmanli-tarih** converts Ottoman-era dates between the **Hijri**, **Rumi** and
 fiscal **Mali** calendars and the Gregorian calendar. It is pure Python with no
-dependencies and runs on Python 3.9+.
+dependencies and runs on Python 3.10+.
 
 ### Supported calendars
 

@@ -14,7 +14,7 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
   ve `tests/test_dogrulama.py` ile bunların sınanması. Rumî ve Malî tarihler tam
   tutar; Hicrî tarihlerde kaynaktaki gün `olasi_aralik` içinde kalmalıdır.
 - `dev/dogrulama_tablosu.py`: doğrulama tablosunu Markdown olarak üretir.
-- GitHub Actions: Python 3.9-3.13 testleri, convertdate ile 1700-1950 çapraz
+- GitHub Actions: Python 3.10-3.14 testleri, convertdate ile 1700-1950 çapraz
   denetimi, paket derleme ve `twine check`.
 - `CHANGELOG.md`, `.zenodo.json`, `MANIFEST.in`; PyPI için proje bağlantıları ve
   sınıflandırıcılar.
@@ -22,6 +22,8 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ### Değişenler
 - Derleme için `setuptools>=77` (SPDX lisans ifadesi).
+- En düşük Python sürümü 3.10 oldu (3.9 Ekim 2025'te destek dışı kaldı ve GitHub'ın
+  güncel Ubuntu çalıştırıcısında bulunmuyor).
 
 ## [0.3.0] - 2026-12-20
 
