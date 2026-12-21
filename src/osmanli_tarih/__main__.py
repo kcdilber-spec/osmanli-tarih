@@ -9,6 +9,11 @@
   osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv
   osmanli-tarih tablo --bas 1200 --son 1342 -o muharrem.csv
   osmanli-tarih profiller
+  (tek tarih komutlarında ve bul'da --json: makine okunur çıktı)
+
+Çıkış kodları: 0 başarılı; 1 toplu işte geçersiz ya da bozuk satır var (--kati
+ile belirsiz, profil dışı ve çözülemeyen satırlar da sayılır); 2 kullanım,
+dosya ya da tek tarih hatası.
 
 Çıktı dosyaları önce geçici bir dosyaya yazılır ve iş başarıyla bitince
 hedefin yerine konur; hata olursa var olan çıktı dosyası değişmez. Çıktı
@@ -18,16 +23,16 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import json
 import os
 import sys
 import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import bul, cevir, hicri, mali, rumi, tablo, toplu
-from ._jdn import gregorian_to_jdn, jdn_to_julian
+from . import bul, cevir, mali, tablo, toplu
 from .hatalar import GecersizTarih
-from .sonuc import Sonuc, metinden_sonuc
+from .sonuc import Sonuc, metinden_sonuc, miladi_sonuc
 
 
 def _yazdir_sonuc(s: Sonuc) -> None:
@@ -42,37 +47,45 @@ def _yazdir_sonuc(s: Sonuc) -> None:
         print(f"Uyarı : {u}")
 
 
-def _miladi(metin: str, profil: str | None) -> int:
-    t = date.fromisoformat(metin)
-    rejim = "Gregoryen" if t >= date(1582, 10, 15) else "öncül Gregoryen"
-    jy, jm, jd = jdn_to_julian(gregorian_to_jdn(t.year, t.month, t.day))
-    print(f"Miladî: {t.isoformat()} ({rejim}; {cevir.gun_adi(t)}) = "
-          f"Jülyen {jy:04d}-{jm:02d}-{jd:02d}")
-    print(f"Hicrî : {cevir.miladi_to_hicri(t)} [{hicri.MODEL}; gerçek tarih ±1-2 gün]")
-    try:
-        print(f"Rumî  : {cevir.miladi_to_rumi(t)} [{rumi.MODEL}]")
-    except GecersizTarih:
-        print("Rumî  : (yalnız 13 Mart 1840 - 31 Aralık 1925)")
-    secim = profil or mali.VARSAYILAN_PROFIL
-    try:
-        secili = cevir.miladi_to_mali(t, profil=secim)
-        adaylar = cevir.miladi_to_mali_adaylari(t)
-    except GecersizTarih:
-        print("Malî  : (paketin kapsamı: Jülyen 1 Mart 1677 sonrası)")
+def _json_yaz(veri) -> None:
+    print(json.dumps(veri, ensure_ascii=False, indent=2))
+
+
+def _miladi(metin: str, profil: str | None, json_cikti: bool = False) -> int:
+    d = miladi_sonuc(date.fromisoformat(metin), profil=profil)
+    if json_cikti:
+        _json_yaz(d)
         return 0
-    etiket = "model" if t < date(1840, 3, 13) else "Rumî ile aynı"
-    print(f"Malî  : {secili} [{secim}; {etiket}]")
-    for k, v in adaylar.items():
-        if str(v) != str(secili):
-            print(f"Aday  : {v} ({k})")
+    print(f"Miladî: {d['miladi']} ({d['rejim']}; {d['gun_adi']}) = Jülyen {d['julyen']}")
+    h, r, m = d["hicri"], d["rumi"], d["mali"]
+    print(f"Hicrî : {h['tarih']} [{h['model']}; gerçek tarih ±1-2 gün]" if "tarih" in h
+          else f"Hicrî : ({h['hata']})")
+    print(f"Rumî  : {r['tarih']} [{r['model']}]" if "tarih" in r else f"Rumî  : ({r['hata']})")
+    if m["durum"] == "kapsam-disi":
+        print(f"Malî  : ({m['hata']})")
+        return 0
+    print(f"Malî  : {m['secili']['tarih']} [{m['secili']['model']}; durum: {m['durum']}]")
+    for a in m["adaylar"]:
+        if not a["ayni_mi"]:
+            print(f"Aday  : {a['tarih']} ({a['model']})")
+    for u in m["uyarilar"]:
+        print(f"Uyarı : {u}")
     return 0
 
 
-def _tek(takvim: str, metin: str, gun_adi: str | None, profil: str | None) -> int:
+def _tek(takvim: str, metin: str, gun_adi: str | None, profil: str | None,
+         json_cikti: bool = False) -> int:
     if takvim == "miladi":
-        return _miladi(metin, profil)
+        return _miladi(metin, profil, json_cikti)
     kw = {"profil": profil} if takvim == "mali" else {}
     s = metinden_sonuc(metin, takvim, **kw)
+    if json_cikti:
+        veri = s.json_sozluk()
+        if takvim == "hicri" and gun_adi and s.miladi is not None:
+            veri["gune_uyan"] = [x.isoformat() for x in
+                                 cevir.hafta_gunuyle_esle(s.yil, s.ay, s.gun, gun_adi)]
+        _json_yaz(veri)
+        return 2 if s.durum == "gecersiz" else 0
     if s.durum == "gecersiz":
         raise GecersizTarih(s.hata)
     _yazdir_sonuc(s)
@@ -125,9 +138,11 @@ def main(argv: list[str] | None = None) -> int:
         if ad in ("mali", "miladi"):
             a.add_argument("--profil", choices=profiller,
                            help=f"Malî model (varsayılan {mali.VARSAYILAN_PROFIL})")
+        a.add_argument("--json", action="store_true", help="Makine okunur JSON çıktı")
     b = alt.add_parser("bul", help="Metin dosyasındaki tarih ifadelerini bul ve çevir")
     b.add_argument("dosya", help="UTF-8 metin dosyası; '-' standart girdi")
     b.add_argument("--profil", choices=profiller)
+    b.add_argument("--json", action="store_true", help="Makine okunur JSON çıktı")
     t = alt.add_parser("toplu", help="CSV dosyasındaki tarih sütununu çevir")
     t.add_argument("dosya")
     t.add_argument("--sutun", required=True)
@@ -137,6 +152,9 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--tablo-guvenli", action="store_true",
                    help="Formül gibi başlayan hücrelere ' ekle (Excel/LibreOffice için)")
     t.add_argument("-o", "--cikti")
+    t.add_argument("--reddedilen", help="Bozuk yapılı satırları olduğu gibi bu CSV'ye yaz")
+    t.add_argument("--kati", action="store_true",
+                   help="Belirsiz, profil dışı ya da çözülemeyen satır varsa da 1 ile çık")
     m = alt.add_parser("tablo", help="Her Hicrî yılın 1 Muharrem tablosu (kılavuzla karşılaştırma)")
     m.add_argument("--bas", type=int, default=1)
     m.add_argument("--son", type=int, default=1400)
@@ -145,28 +163,43 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     try:
         if a.komut in ("hicri", "rumi", "mali", "miladi"):
-            return _tek(a.komut, a.tarih, getattr(a, "gun", None), getattr(a, "profil", None))
+            return _tek(a.komut, a.tarih, getattr(a, "gun", None), getattr(a, "profil", None),
+                        a.json)
         if a.komut == "bul":
             metin = sys.stdin.read() if a.dosya == "-" else Path(a.dosya).read_text(encoding="utf-8")
-            for f in bul.tarihleri_bul(metin, profil=a.profil):
+            bulgular = bul.tarihleri_bul(metin, profil=a.profil)
+            if a.json:
+                _json_yaz([{"metin": f.metin, "baslangic": f.baslangic, "bitis": f.bitis,
+                            **f.sonuc.json_sozluk()} for f in bulgular])
+            for f in bulgular if not a.json else ():
                 sonuc = f.miladi.isoformat() if f.miladi else f"HATA: {f.hata}" if f.hata else "-"
                 aday = "; ".join(f"{x.miladi.isoformat()} ({x.model})" for x in f.adaylar)
-                print("\t".join([f.metin, f.takvim or "", sonuc, f.durum or "", aday,
-                                 " | ".join(f.uyarilar)]))
+                print("\t".join([f.metin, f.takvim or "", sonuc, f.durum or "", f.model or "",
+                                 aday, " | ".join(f.uyarilar)]))
         elif a.komut == "toplu":
+            if a.cikti and a.reddedilen and _ayni_dosya(a.cikti, a.reddedilen):
+                raise ValueError("--reddedilen ve -o aynı dosya olamaz")
             with open(a.dosya, encoding="utf-8-sig", newline="") as g, \
-                    _atomik_cikti(a.cikti, a.dosya) as c:
+                    _atomik_cikti(a.cikti, a.dosya) as c, \
+                    (_atomik_cikti(a.reddedilen, a.dosya) if a.reddedilen
+                     else contextlib.nullcontext()) as r:
                 ozet = toplu.csv_cevir(g, c, a.sutun, a.takvim, onek=a.onek,
-                                       tablo_guvenli=a.tablo_guvenli, profil=a.profil)
-            print(f"{ozet.toplam} satır: {ozet.cevrilen} çevrildi, {ozet.belirsiz} belirsiz "
-                  f"ya da profil dışı, {ozet.hatali} hatalı.", file=sys.stderr)
+                                       tablo_guvenli=a.tablo_guvenli, profil=a.profil,
+                                       reddedilen=r)
+            print(f"{ozet.toplam} satır: {ozet.cevrilen} çevrildi, {ozet.belirsiz} belirsiz, "
+                  f"profil dışı ya da çözülemedi, {ozet.hatali} hatalı "
+                  f"({ozet.reddedilen} bozuk yapılı).", file=sys.stderr)
+            if ozet.hatali or (a.kati and ozet.belirsiz):
+                return 1
         elif a.komut == "tablo":
             with _atomik_cikti(a.cikti) as c:
                 tablo.muharrem_tablosu(c, a.bas, a.son)
         elif a.komut == "profiller":
-            for pr in mali.PROFILLER.values():
+            for pr in (*mali.PROFILLER.values(),
+                       *(q for q in mali.aday_profiller() if q.kimlik not in mali.PROFILLER)):
                 print(f"{pr.kimlik} ({pr.tur}): {pr.ad}\n  sıvış: {', '.join(map(str, pr.sivis))}"
-                      f"\n  kaynak: {pr.kaynak}\n  {pr.aciklama}\n")
+                      f"\n  sıvış listesi SHA-256: {pr.ozet}\n  kaynak: {pr.kaynak}"
+                      f"\n  {pr.aciklama}\n")
         return 0
     except (GecersizTarih, ValueError, OSError) as h:
         print(f"Hata: {h}", file=sys.stderr)

@@ -16,7 +16,8 @@ from datetime import date, timedelta
 from . import adlar, hicri, mali, rumi
 from ._jdn import gregorian_to_jdn, jdn_to_julian
 from .hatalar import GecersizTarih
-from .sonuc import cevir_sonuc, jdn_to_date, metinden_sonuc, sapma_dogrula
+from .sonuc import (aralik_hesapla, cevir_sonuc, jdn_to_date, metinden_sonuc, miladi_sonuc,
+                    sapma_dogrula)
 
 GUN_ADLARI = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar")
 
@@ -105,9 +106,10 @@ def olasi_aralik(yil: int, ay: int | str, gun: int, sapma: int = 2) -> tuple[dat
     ±``sapma`` gün bir çalışma toleransıdır; istatistiksel güven aralığı ya da
     tarihî gözlem için garanti değildir.
     """
-    sapma = sapma_dogrula(sapma)
-    orta = hicri_to_miladi(yil, ay, gun)
-    return orta - timedelta(days=sapma), orta + timedelta(days=sapma)
+    sapma = sapma_dogrula(sapma)   # en çok SAPMA_UST_SINIRI (30) gün
+    jdn = hicri.hicri_to_jdn(yil, adlar.hicri_ay(ay), gun)
+    jdn_to_date(jdn)
+    return aralik_hesapla(jdn, sapma)[0]   # 1-9999 sınırında kırpılır
 
 
 def hafta_gunuyle_esle(yil: int, ay: int | str, gun: int, belge_gunu: str,
@@ -120,7 +122,8 @@ def hafta_gunuyle_esle(yil: int, ay: int | str, gun: int, belge_gunu: str,
     sapma = sapma_dogrula(sapma)
     hedef = _gun_no(belge_gunu)
     orta = hicri_to_miladi(yil, ay, gun)
-    adaylar = [orta + timedelta(days=k) for k in range(-sapma, sapma + 1)]
+    bas, son = olasi_aralik(yil, ay, gun, sapma)
+    adaylar = [bas + timedelta(days=k) for k in range((son - bas).days + 1)]
     uyan = [t for t in adaylar if t.weekday() == hedef]
     return sorted(uyan, key=lambda t: abs((t - orta).days))
 
@@ -178,6 +181,6 @@ def donustur(kaynak: str, yil: int, ay: int | str, gun: int, hedef: str, profil=
 
 __all__ = ["GUN_ADLARI", "GecersizTarih", "Tarih", "cevir_sonuc", "donustur", "gun_adi",
            "hafta_gunuyle_esle", "hicri_to_miladi", "hicri_to_rumi", "mali_to_miladi",
-           "metinden_cevir", "metinden_sonuc", "miladi_to_hicri", "miladi_to_mali",
+           "metinden_cevir", "metinden_sonuc", "miladi_sonuc", "miladi_to_hicri", "miladi_to_mali",
            "miladi_to_mali_adaylari", "miladi_to_rumi", "olasi_aralik", "rumi_to_hicri",
            "rumi_to_julyen", "rumi_to_miladi"]

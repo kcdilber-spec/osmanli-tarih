@@ -5,8 +5,10 @@
 
 Osmanlı dönemi **Hicrî**, **Rumî** ve **Malî** tarihlerini **Miladî** takvime ve
 birbirine çeviren, bağımlılığı olmayan küçük bir Python paketi. Denetlenebilir bir
-**araştırma yazılımı prototipidir**: her sonuç hangi modelle hesaplandığını,
-kaynağını, olası adayları ve uyarıları birlikte verir.
+**araştırma yazılımı prototipidir**: önerilen yapılandırılmış API'de
+(`cevir_sonuc`, `metinden_sonuc`, `miladi_sonuc`; komut satırında `--json`)
+sonuç, hangi modelle hesaplandığını, kaynağını, olası adayları ve uyarıları
+birlikte verir. Tek model işlevleri (`hicri_to_miladi` vb.) yalnız tarihi döndürür.
 
 *English summary: [below](#english).*
 
@@ -42,11 +44,13 @@ doğrulama tablosu.
 
 | Takvim | Kapsam | Model kimliği | Sonuç türü |
 |---|---|---|---|
-| Hicrî | 1-9666 | `hicri-tablo-II-sivil` | Aritmetik; gerçek tarih ±1-2 gün sapabilir |
+| Hicrî | 1 Muharrem 1 - 2 Rebîülâhir 9666 (= 31.12.9999, Python `date` sınırı) | `hicri-tablo-II-sivil` | Aritmetik; gerçek tarih ±1-2 gün sapabilir |
 | Rumî | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13.03.1840 - 31.12.1925) | `rumi-resmi-1840-1925` | Resmî takvim kuralı |
 | Malî | 1 Mart 1088 - 1255 (1677-1840) | `mali-akgur-kural` (varsayılan) ve diğer profiller | Kuramsal model |
 
-1256 ve sonrasında Malî takvim Rumî takvimle aynıdır.
+Paket 1256 ve sonrasında Malî tarihleri Rumî takvim kuralıyla çevirir. Bu, resmî
+takvim tarihleri içindir; bütçe (malî) yılının ve belge türlerinin kendi kullanım
+gelenekleri ayrıca değerlendirilmelidir.
 
 ## Kurulum
 
@@ -64,6 +68,7 @@ pip install .
 ### Önerilen: tek tip sonuç
 
 ```python
+from datetime import date
 import osmanli_tarih as ot
 
 s = ot.cevir_sonuc("mali", 1155, "Mart", 1)
@@ -79,11 +84,19 @@ s.adaylar           # (Aday(date(1742, 3, 12), "mali-sahillioglu-hibrit"),)
 s = ot.metinden_sonuc("4 Zilhicce 987", "hicri")
 s.gosterim     # "1580-02-01 (öncül Gregoryen) = Jülyen 1580-01-22"
 s.aralik       # (date(1580, 1, 30), date(1580, 2, 3))
-s.sozluk()     # CSV/JSON için düz sözlük
+s.sozluk()     # CSV için düz sözlük (iç içe alanlar JSON metni)
+s.json_sozluk()   # iç içe, makine okunur sözlük
+
+ot.cevir_sonuc("mali", 1255, "Mart", 1).durum    # "cozulemedi": hiçbir model 1255'i kullanmıyor
+ot.cevir_sonuc("mali", 1255, "Mart", 32).durum   # "gecersiz": yapısal olarak olanaksız
+ot.miladi_sonuc(date(1742, 3, 12))["mali"]       # ters yön: her modelin etiketi, durum, uyarılar
 ```
 
-`Sonuc` alanları: `miladi`, `julyen`, `gosterim`, `durum`, `model`, `adaylar`,
-`aralik`, `uyarilar`, `kaynak`, `tarih_turu`, `belgesel_dogrulama`, `hata`.
+`Sonuc` alanları: `miladi`, `julyen`, `rejim`, `gosterim`, `durum`, `model`,
+`model_turu`, `model_parametreleri` (Malî'de sıvış listesi ve SHA-256 özeti),
+`adaylar` (her aday için model kimlikleri ve liste özetleri), `aday_durumu`,
+`aralik`, `uyarilar`, `kaynak`, `tarih_turu`, `belgesel_dogrulama`, `hata`. CSV
+ve `--json` çıktısı bu alanların hepsini ve paket sürümünü taşır.
 
 | `durum` | Anlamı |
 |---|---|
@@ -91,8 +104,18 @@ s.sozluk()     # CSV/JSON için düz sözlük
 | `aritmetik` | Hicrî tablo takvimi; gerçek gün `aralik` içinde aranmalı |
 | `model` | 1840 öncesi Malî; bütün modeller aynı günü veriyor, ama belgeyle doğrulanmadı |
 | `belirsiz` | Modeller farklı gün veriyor, bazı modellerde yıl yok ya da kaynaklar tartışmalı |
-| `profil-disi` | Seçilen model bu tarihi tanımıyor, başka bir okuma tanıyor; `adaylar` dolu |
-| `gecersiz` | Hiçbir modelde olanaksız ya da çözümlenemeyen girdi |
+| `profil-disi` | Seçilen model bu tarihi tanımıyor, başka bir model ya da okuma tanıyor; `adaylar` dolu |
+| `cozulemedi` | Yapısal olarak geçerli, ama hiçbir model bir gün vermiyor ve kaynaklar çelişiyor (Malî 1255); `adaylar` boş |
+| `gecersiz` | Yapısal olarak olanaksız (ör. 0. ay, 32 Mart, 31 Şubat) ya da çözümlenemeyen girdi |
+
+`aday_durumu` boş aday listesinin nedenini söyler: `var`, `tek-sonuc` (modeller
+aynı günde birleşiyor), `uygulanmaz` (Rumî kural ve Hicrî aritmetik sonuçta aday
+listesi kullanılmaz), `yok-hicbir-model`, `yok-gecersiz`.
+
+Malî tarihlerde önce ay ve gün modelden bağımsız denetlenir, sonra modellerin
+kapsamına bakılır. Özel bir profil (`MaliProfil`) paketin ayrılmış kimliklerinden
+birini farklı bir listeyle taşıyamaz; `sivis=` ile verilen listeler
+`mali-ozel-<özet>` kimliğini alır.
 
 `cevir_sonuc` ve `metinden_sonuc` tarih hatalarında istisna fırlatmaz; sorunu
 `durum` ve `hata` alanlarında döndürür.
@@ -129,13 +152,22 @@ for b in ot.tarihleri_bul("... fî 12 Rebîülevvel sene 1300 ... 1 Mart 1155 ..
     print(b.metin, b.takvim, b.miladi, b.durum, b.uyarilar)
 ```
 
-Sınırlar: takvim yalnız **ay adından** çıkarılır, belge bağlamı okunmaz. Jülyen
-ay adı ve 1256 öncesi yıl Malî sayılır; bu varsayım uyarı olarak yazılır ve
-sonuç `belirsiz` olur. Yıl 3-4 basamaklı olmalıdır (Hicrî ay adlarıyla 100-1500;
-Jülyen ay adlarıyla en çok 1341, daha büyük yıllar Miladî sayılıp atlanır).
-Geçersiz günler atlanmaz, `gecersiz` bulgu olarak döner. Modern ay adları (Ocak,
-Ekim, Kasım, Aralık) ve ay adından sonra gelen tanınmayan sözcükler uyarıyla
-işaretlenir.
+Sınırlar:
+
+- Takvim yalnız **ay adından** çıkarılır, belge bağlamı okunmaz. Jülyen ay adı ve
+  1256 öncesi yıl Malî sayılır; bu varsayım uyarı olarak yazılır ve sonuç
+  `belirsiz` olur.
+- Yıl 3-4 basamaklı olmalıdır: Hicrî ay adlarıyla 100-1500; Jülyen ay adlarıyla en
+  çok 1341, daha büyük yıllar Miladî sayılıp atlanır. 99 ya da 1501 gibi kapsam
+  dışı yıllar bulgu olarak dönmez.
+- Gün 1-3 basamaklı okunur; 0, 40 ya da 100 gibi geçersiz günler atlanmaz,
+  `gecersiz` bulgu olarak döner. Dört ve daha çok basamaklı "gün" aranmaz.
+- Katalog kısaltmaları "/" ya da "." ile ayrıldığında büyük-küçük harf
+  duyarsızdır (`29/za/1306`, `29/ZA/1306`); boşlukla ayrıldığında yalnız
+  katalogdaki yazım (`29 Za 1306`) tanınır.
+- Ay adından sonra en çok iki sözcük daha okunur; "sene" dışındakiler uyarıyla
+  `belirsiz` olur. Daha uzun bozuk ifadeler hiç bulunmaz.
+- Modern ay adları (Ocak, Ekim, Kasım, Aralık) uyarıyla işaretlenir.
 
 ### Komut satırı
 
@@ -145,20 +177,35 @@ osmanli-tarih rumi "15 Şubat 1332"
 osmanli-tarih mali "1 Mart 1155"               # durum, model, adaylar, uyarılar
 osmanli-tarih mali "1 Mart 1154" --profil mali-sahillioglu-hibrit
 osmanli-tarih miladi 1742-03-12                # Hicrî, Rumî, Malî (bütün modeller), Jülyen
+osmanli-tarih mali "1 Mart 1155" --json        # makine okunur sonuç (miladi ve bul da --json alır)
 osmanli-tarih profiller                        # Malî modelleri ve kaynakları
-osmanli-tarih bul belge.txt                    # metin, takvim, sonuç, durum, adaylar, uyarılar
-osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv
+osmanli-tarih bul belge.txt                    # metin, takvim, sonuç, durum, model, adaylar, uyarılar
+osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv \
+    --reddedilen bozuk.csv --kati
 osmanli-tarih tablo --bas 1200 --son 1342 -o muharrem.csv
 ```
 
-**Toplu çeviri:** CSV'deki bütün sütunlar ve değerler korunur; sona `miladi`,
-`julyen`, `gun_adi`, `olasi_bas`, `olasi_son`, `durum`, `model`, `adaylar`,
-`uyari` ve `hata` sütunları eklenir. Bu adlardan biri girdide zaten varsa iş
-reddedilir; `--onek ot_` ile eklenen sütunlara ön ek verilir. Yinelenen başlık
-reddedilir. Başlıktan fazla alanı olan satır silinmez, `hata` sütununa yazılır.
+**Toplu çeviri:** Başlıkla aynı sayıda alanı olan satırlarda bütün sütunlar ve
+değerler korunur; sona sonuç sütunları (`miladi`, `julyen`, `gun_adi`,
+`olasi_bas`, `olasi_son`, `durum`, `model`, `adaylar`, `uyari`, `hata`) ve kaynak
+sütunları (`rejim`, `model_turu`, `model_parametreleri`, `aday_durumu`,
+`adaylar_json`, `kaynak`, `tarih_turu`, `belgesel_dogrulama`, `paket_surumu`,
+`ham_alanlar`) eklenir. Bu adlardan biri girdide zaten varsa iş reddedilir;
+`--onek ot_` ile eklenen sütunlara ön ek verilir. Yinelenen başlık reddedilir.
+
+Başlıktan fazla ya da eksik alanı olan satır çevrilmez ve silinmez: ana çıktıda
+`gecersiz` olur ve bütün ham alanları `ham_alanlar` sütununda JSON listesi olarak
+(alan sınırları ve eksik alan sayısı korunarak) durur. `--reddedilen bozuk.csv`
+bu satırları ayrıca olduğu gibi yazar.
+
+Çıkış kodu: geçersiz ya da bozuk satır varsa 1; `--kati` ile belirsiz, profil dışı
+ya da çözülemeyen satır varsa da 1; kullanım ya da dosya hatasında 2.
+
 Çıktıyı elektronik tabloda açacaksanız `--tablo-guvenli` kullanın: `=`, `+`, `-`,
-`@` ile başlayan hücrelerin başına `'` konur. Çıktı önce geçici dosyaya yazılır;
-çıktı girdiyle aynı dosyaysa iş reddedilir ve hata olursa eski çıktı değişmez.
+`@` (tam genişlik biçimleri dahil) ya da sekme/satır başıyla başlayan hücrelerin
+başına `'` konur; bu kip ham değeri değiştirir, ham çıktı ayrı kalır. Çıktı önce
+geçici dosyaya yazılır; çıktı girdiyle aynı dosyaysa iş reddedilir ve hata olursa
+eski çıktı değişmez.
 
 **Karşılaştırma tablosu:** `veri/muharrem_1_1500.csv` her Hicrî yılın 1 Muharrem'ini
 öncül Gregoryen ve Jülyen tarih, haftanın günü ve artık yıl bilgisiyle verir.
@@ -200,24 +247,34 @@ Paketin Malî modelleri (`osmanli-tarih profiller`):
 
 `cevir_sonuc("mali", ...)` bütün bu modelleri birlikte hesaplar: günler farklıysa
 ya da bir modelde yıl numarası yoksa sonuç `belirsiz` ya da `profil-disi` olur.
-1254 ve 1255 yılları (1839-1840 geçişi) her zaman `belirsiz` işaretlenir. 1840
-öncesi 168 Malî yıldan 157'sinde modeller aynı günü verir (`model`); 6 yıl
-`belirsiz`, 5 yıl varsayılan modelde `profil-disi` çıkar.
+1839-1840 geçişi her zaman işaretlenir: 1254 `belirsiz`, 1255 `cozulemedi`
+(hiçbir model 1255'i kullanmıyor, ama Sahillioğlu s. 83 bu yılın fiilen
+düşülmediğini yazıyor). 1088-1255 arasındaki 168 Malî yıl numarasından
+157'sinde modeller aynı günü verir (`model`); 6 yıl `belirsiz`, 4 yıl varsayılan
+modelde `profil-disi`, 1 yıl `cozulemedi` çıkar. Bu dağılım yalnız seçilen
+modellerin birbiriyle uyuştuğunu gösterir; tarihî doğruluk oranı değildir.
+
+Duyarlılık profilleri sabit 1-2 günlük erken kaymaları sınar; ay ay değişen
+gerçek gözlem farklarını tüketmez, bir olasılık dağılımı ya da güven aralığı
+değildir. `osmanli-tarih profiller` bütün profilleri sıvış listeleri ve
+SHA-256 özetleriyle listeler.
 
 ## Doğrulama
 
 1. **Birim ve regresyon testleri** (`tests/`): dönüm noktaları, geçişlerde önceki
    ve sonraki gün (1709, 1742, 1775, 1807, 1839/1840, 1872, 1917, 1918, 1926),
-   gidiş-dönüş, geçersiz girdiler. `tests/test_hakem_raporu.py` bağımsız hakem
-   raporundaki (21.12.2026) karşı örnekleri içerir.
+   gidiş-dönüş, geçersiz girdiler. `tests/test_hakem_raporu.py` ve
+   `tests/test_hakem_raporu_2.py` iki bağımsız hakem raporundaki (21.12.2026)
+   karşı örnekleri beklenen durum ve alanlarıyla içerir.
 2. **Kaynaklı tarihler** (`veri/dogrulama.csv`): yayımlanmış kaynaklarda karşılığı
-   verilen 19 tarih; her satırda eser, sayfa, belge numarası, URL/DOI, tarih
+   verilen 19 tarih (5'i birincil ya da birincil çeviri, 14'ü ikincil); her satırda eser, sayfa, belge numarası, URL/DOI, tarih
    rejimi (Gregoryen/Jülyen), transkripsiyon ve kaynak türü (birincil/ikincil).
    Rumî ve Malî satırlar tam tutmalı, Hicrî satırlarda kaynaktaki gün olası
    aralıkta kalmalıdır.
 3. **Çapraz denetim** (`dev/capraz_kontrol.py`, `requirements-dev.txt`):
    1700-1950 arasındaki her gün için sabitlenmiş convertdate sürümüyle
-   karşılaştırma (91.675 gün, uyuşmazlık 0). Bu, Hicrî tablo modelinin ve Rumî
+   karşılaştırma (91.675 gün, uyuşmazlık 0; geliştiricinin koşusu ve GitHub
+   Actions'taki her değişiklik koşusu, bağımsız olarak yeniden üretilmedi). Bu, Hicrî tablo modelinin ve Rumî
    Jülyen gün karşılığının uygulanışını doğrular; tarihî gözlem takvimini ya da
    Rumî/Malî **yıl etiketlerini** doğrulamaz.
 
@@ -332,12 +389,14 @@ Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
 **osmanli-tarih** is a small, dependency-free Python research-software prototype
 that converts Ottoman-era **Hijri**, **Rumi** and fiscal **Mali** dates to the
-Gregorian calendar and back. Every result reports the model used, its source,
-candidate dates and warnings.
+Gregorian calendar and back. In the structured API (`cevir_sonuc`,
+`metinden_sonuc`, `miladi_sonuc`, and `--json` on the command line) each result
+reports the model used, its source, candidate dates and warnings; the
+single-model functions return only the date.
 
 | Calendar | Range | Model id | Kind of result |
 |---|---|---|---|
-| Hijri | 1-9666 AH | `hicri-tablo-II-sivil` | Tabular (type II, civil epoch); documents may differ by 1-2 days |
+| Hijri | 1 Muharram 1 - 2 Rabi II 9666 AH (= 31 Dec 9999) | `hicri-tablo-II-sivil` | Tabular (type II, civil epoch); documents may differ by 1-2 days |
 | Rumi | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13 March 1840 - 31 December 1925) | `rumi-resmi-1840-1925` | Official calendar rule |
 | Mali | 1 Mart 1088 - 1255 (1677-1840) | `mali-akgur-kural` and other profiles | Theoretical model |
 
@@ -355,7 +414,8 @@ ot.tarihleri_bul("fî 12 Rebîülevvel sene 1300")
 `durum` (status) is one of `kural` (official rule), `aritmetik` (tabular Hijri),
 `model` (pre-1840 Mali, all models agree), `belirsiz` (uncertain: models disagree
 or sources conflict), `profil-disi` (not valid in the chosen model, valid in
-another: see `adaylar`) or `gecersiz` (invalid). Dates are proleptic Gregorian
+another: see `adaylar`), `cozulemedi` (structurally valid, but no model yields a
+date and the sources conflict: Mali 1255) or `gecersiz` (structurally invalid). Dates are proleptic Gregorian
 before 15 October 1582; the Julian equivalent is in `julyen` and `gosterim`.
 
 **Fiscal (Mali) years.** The skipped (*sıvış*) years before 1840 are disputed.

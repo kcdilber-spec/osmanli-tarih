@@ -33,6 +33,7 @@ ve açıklama taşır; ``adaylar`` bütün modellerin sonucunu birlikte verir.
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -80,6 +81,19 @@ class MaliProfil:
     kaynak: str
     aciklama: str
 
+    @property
+    def ozet(self) -> str:
+        """Sıvış listesinin SHA-256 özeti (yeniden üretilebilirlik için)."""
+        return liste_ozeti(self.sivis)
+
+    def parametreler(self) -> dict:
+        return {"profil": self.kimlik, "tur": self.tur, "sivis": list(self.sivis),
+                "sivis_ozeti": self.ozet}
+
+
+def liste_ozeti(sivis) -> str:
+    return hashlib.sha256(",".join(str(s) for s in sorted(sivis)).encode()).hexdigest()
+
 
 AKGUR_KURAL = MaliProfil(
     "mali-akgur-kural", "Akgür'ün kuralı, tablo Hicrî takvimiyle",
@@ -125,21 +139,49 @@ def aday_profiller() -> tuple[MaliProfil, ...]:
     return tuple(sonuc)
 
 
+def yapisal_dogrula(ay: int, gun: int) -> None:
+    """Modelden bağımsız denetim: Malî ay 1-12, gün o Jülyen ayında olabilecek en çok gün.
+
+    Şubat için 29 kabul edilir (artık yıl olasılığı); kesin uzunluk modelin
+    verdiği Jülyen yıla göre ayrıca denetlenir.
+    """
+    if not 1 <= ay <= 12:
+        raise GecersizTarih(f"Ay 1-12 arasında olmalı (1 = Kânûn-ı Sânî): {ay}")
+    en_cok = 29 if ay == 2 else julian_month_length(2001, ay)
+    if not 1 <= gun <= en_cok:
+        raise GecersizTarih(f"{AY_ADLARI[ay - 1]} ayı en çok {en_cok} gün çeker: {gun}")
+
+
+def _rezerv_profiller() -> dict[str, MaliProfil]:
+    return {**PROFILLER, **{p.kimlik: p for p in aday_profiller()}}
+
+
 def profil_coz(profil=None, sivis=None) -> MaliProfil:
-    """Kimlik, ``MaliProfil`` ya da özel sıvış listesinden profili döndürür."""
+    """Kimlik, ``MaliProfil`` ya da özel sıvış listesinden profili döndürür.
+
+    Paketin kendi kimliklerinden biri farklı bir listeyle verilirse ``ValueError``:
+    aksi hâlde sonuç yanlış model ve kaynakla etiketlenirdi.
+    """
     if sivis is not None:
         if profil is not None:
             raise ValueError("profil ve sivis birlikte verilemez")
         liste = _liste_dogrula(sivis)
-        return MaliProfil("mali-ozel", "Kullanıcının sıvış listesi", liste, "model",
-                          "kullanıcı", "Kullanıcının verdiği sıvış listesi.")
+        return MaliProfil(f"mali-ozel-{liste_ozeti(liste)[:12]}", "Kullanıcının sıvış listesi",
+                          liste, "model", "kullanıcı", "Kullanıcının verdiği sıvış listesi.")
     if profil is None:
         return AKGUR_KURAL
     if isinstance(profil, MaliProfil):
+        rezerv = _rezerv_profiller().get(profil.kimlik)
+        if (rezerv is not None and profil != rezerv) or (
+                profil.kimlik.startswith("mali-ozel-")
+                and profil.kimlik != f"mali-ozel-{liste_ozeti(profil.sivis)[:12]}"):
+            raise ValueError(f"'{profil.kimlik}' paketin ayrılmış bir profil kimliğidir ve "
+                             "verilen profil onunla aynı değil; kendi profilinize başka bir "
+                             "kimlik verin")
         _liste_dogrula(profil.sivis)
         return profil
     try:
-        return PROFILLER[profil]
+        return _rezerv_profiller()[profil]
     except (KeyError, TypeError):
         raise ValueError(f"Bilinmeyen Malî profil: {profil!r}; "
                          f"seçenekler: {', '.join(PROFILLER)}") from None
@@ -185,9 +227,9 @@ def mali_to_jdn(yil: int, ay: int, gun: int, sivis=None, profil=None) -> int:
     modelleri birlikte görmek için ``cevir_sonuc("mali", ...)`` kullanın.
     """
     yil, ay, gun = tamsayi(yil, "Yıl"), tamsayi(ay, "Ay"), tamsayi(gun, "Gün")
+    p = profil_coz(profil, sivis)   # 1256 sonrası da profil denetlenir
     if yil >= RUMI_BASLANGIC:
         return rumi.rumi_to_jdn(yil, ay, gun)
-    p = profil_coz(profil, sivis)
     if yil < ILK_YIL:
         raise GecersizTarih(f"Malî takvim {ILK_YIL} (1677) yılında başlar: {yil}")
     if yil in p.sivis:
@@ -206,13 +248,14 @@ def mali_to_jdn(yil: int, ay: int, gun: int, sivis=None, profil=None) -> int:
 
 
 def jdn_to_mali(jdn: int, sivis=None, profil=None) -> tuple[int, int, int]:
+    p = profil_coz(profil, sivis)
     if jdn >= julian_to_jdn(1840, 3, 1):
         return rumi.jdn_to_rumi(jdn)
     if jdn < julian_to_jdn(ILK_JULYEN_YIL, 3, 1):
         raise GecersizTarih("Malî takvim (paketin varsayımıyla) Jülyen 1 Mart 1677'de başlar")
     jyil, ay, gun = jdn_to_julian(jdn)
     bas = jyil if ay >= 3 else jyil - 1
-    _, julyenden = _tablo(profil_coz(profil, sivis).sivis)
+    _, julyenden = _tablo(p.sivis)
     return julyenden[bas], ay, gun
 
 

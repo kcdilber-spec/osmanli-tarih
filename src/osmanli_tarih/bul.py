@@ -12,8 +12,13 @@ Sınırlar (bilerek):
 - Yıl 3 ya da 4 basamaklı olmalıdır. Hicrî ay adlarında 100-1500, Jülyen ay
   adlarında en çok 1341 aranır. Jülyen ay adıyla 1342 ve sonrası yıllar
   Miladî sayılıp atlanır; 1088 öncesi yıllar geçersiz bulgu olarak döner.
-- Gün 1-2 basamaklıdır; 0 ya da ayın uzunluğunu aşan günler atlanmaz,
-  geçersiz (ya da Hicrî 30. gün için profil dışı) bulgu olarak döner.
+- Gün 1-3 basamaklıdır; 0 ya da ayın uzunluğunu aşan günler (ör. 40, 100)
+  atlanmaz, geçersiz (ya da Hicrî 30. gün için profil dışı) bulgu olarak döner.
+- Katalog kısaltmaları "/" ya da "." ile ayrıldığında büyük-küçük harf
+  duyarsızdır (29/za/1306); boşlukla ayrıldığında yalnız katalogdaki yazım
+  (29 Za 1306) tanınır.
+- Ay adından sonra en çok iki sözcük daha okunur; "sene" dışındakiler uyarıyla
+  ``belirsiz`` olur. Daha uzun bozuk ifadeler bulunmaz.
 
 Her bulgu ``sonuc`` alanında tek tip ``Sonuc`` taşır (durum, model, adaylar,
 uyarılar).
@@ -30,8 +35,8 @@ from .hatalar import GecersizTarih
 from .sonuc import Aday, Sonuc, cevir_sonuc
 
 _HARF = r"[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîûÊêÔô'’\-]"
-_AY = rf"{_HARF}+(?:[ \-]{_HARF}+)?"
-_GUN = r"(?P<gun>\d{1,2})"
+_AY = rf"{_HARF}+(?:[ \-]{_HARF}+){{0,2}}"
+_GUN = r"(?P<gun>\d{1,3})"
 _YIL = r"(?P<yil>\d{3,4})"
 _SENE = r"(?:\s+(?:sene(?:si)?|sn\.?))?"
 
@@ -39,6 +44,11 @@ _ADLI = re.compile(
     rf"(?<![\w/])(?:f[îi]\s+)?{_GUN}\s+(?P<ay>{_AY}){_SENE}\s+{_YIL}(?!\d)", re.IGNORECASE)
 _KISA = re.compile(
     rf"(?<![\w/]){_GUN}\s*[/.\s]\s*(?P<ay>Ra|Ca|Za|M|S|R|C|B|Ş|N|L|Z)\.?\s*[/.\s]\s*{_YIL}(?!\d)")
+# Büyük-küçük harf duyarsız biçim yalnız "/" ya da "." ayırıcıyla aranır; boşlukla
+# ayrılmış küçük harfli tek harfler ("12 s 1300") düz metinde yanlış bulguya yol açar.
+_KISA_I = re.compile(
+    rf"(?<![\w/]){_GUN}\s*[/.]\s*(?P<ay>ra|ca|za|m|s|r|c|b|ş|n|l|z)\.?\s*[/.]\s*{_YIL}(?!\d)",
+    re.IGNORECASE)
 
 _SENE_SOZCUKLERI = {"sene", "senesi", "sn"}
 _MODERN_AYLAR = {"ocak", "ekim", "kasim", "aralik"}
@@ -90,25 +100,32 @@ def tarihleri_bul(metin: str, profil=None) -> list[Bulgu]:
     bulgular: list[Bulgu] = []
     dolu: list[tuple[int, int]] = []
 
-    for m in _KISA.finditer(metin):
-        yil = int(m["yil"])
-        if not HICRI_YIL_ARALIGI[0] <= yil <= HICRI_YIL_ARALIGI[1]:
-            continue
-        bulgular.append(_bulgu(m, "hicri", int(m["gun"]), adlar.KISALTMALAR[m["ay"]], yil, []))
-        dolu.append(m.span())
+    for desen in (_KISA, _KISA_I):
+        for m in desen.finditer(metin):
+            yil = int(m["yil"])
+            if not HICRI_YIL_ARALIGI[0] <= yil <= HICRI_YIL_ARALIGI[1]:
+                continue
+            if any(b < m.end() and m.start() < s for b, s in dolu):
+                continue
+            kisa = m["ay"][0].upper() + m["ay"][1:].lower()
+            bulgular.append(_bulgu(m, "hicri", int(m["gun"]), adlar.KISALTMALAR[kisa], yil, []))
+            dolu.append(m.span())
 
     for m in _ADLI.finditer(metin):
         if any(b <= m.start() < s for b, s in dolu):
             continue
         ay_metni, ek_uyari = m["ay"], []
-        bulunan = _takvim_bul(ay_metni)
-        if bulunan is None and " " in ay_metni:
-            ilk, ikinci = ay_metni.split(maxsplit=1)
-            bulunan = _takvim_bul(ilk)
-            if bulunan is not None and adlar._anahtar(ikinci) not in _SENE_SOZCUKLERI:
-                ek_uyari.append(f"Ay adından sonra tanınmayan sözcük yok sayıldı: {ikinci!r}; "
-                                "okuma belgeyle denetlenmeli")
-            ay_metni = ilk
+        bulunan, sozcukler = None, ay_metni.split()
+        # En uzun ay adından başla: "Teşrîn-i Evvel sene", "Rebiülevvel yanlış fazla"
+        for k in range(len(sozcukler), 0, -1):
+            bulunan = _takvim_bul(" ".join(sozcukler[:k]))
+            if bulunan is not None:
+                kalan = sozcukler[k:]
+                if any(adlar._anahtar(s) not in _SENE_SOZCUKLERI for s in kalan):
+                    ek_uyari.append("Ay adından sonra tanınmayan sözcük yok sayıldı: "
+                                    f"{' '.join(kalan)!r}; okuma belgeyle denetlenmeli")
+                ay_metni = " ".join(sozcukler[:k])
+                break
         if bulunan is None:
             continue
         takvim, ay = bulunan

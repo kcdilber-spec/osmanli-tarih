@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Bu yazılımı kullanırsanız lütfen aşağıdaki biçimde atıf yapın. / If you use this software, please cite it as below."
 title: "osmanli-tarih: Osmanlı dönemi Hicrî, Rumî ve Malî tarih çevirici"
 type: software
-version: 0.5.0
+version: 0.5.1
 date-released: 2026-12-21
 license: MIT
 repository-code: "https://github.com/kcdilber-spec/osmanli-tarih"

@@ -5,6 +5,64 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+## [0.5.1] - 2026-12-21
+
+İkinci bağımsız hakem raporundaki (21 Aralık 2026) 0.5.1 kabul kapısı (bölüm
+7.2), OT-R2-01 ... OT-R2-06 ve README iddialarının daraltılması (bölüm 6.1).
+Karşı örnekler önce başarısız regresyon testi olarak kaydedildi
+(`tests/test_hakem_raporu_2.py`, 0.5.0'da 28 testin 26'sı başarısız); testler
+beklenen durumu ve alanları doğrular.
+
+### Eklenenler
+- Yeni durum `cozulemedi`: tarih yapısal olarak geçerli, hiçbir model bir gün
+  vermiyor ve kaynaklar çelişiyor (Malî 1255) (OT-R2-01).
+- `MaliProfil.ozet` (sıvış listesinin SHA-256 özeti) ve `parametreler()`;
+  `sivis=` ile verilen listeler `mali-ozel-<özet>` kimliğini alır (OT-R2-02).
+- `Sonuc`: `rejim`, `model_turu`, `model_parametreleri`, `aday_durumu`
+  (var, tek-sonuc, uygulanmaz, yok-hicbir-model, yok-gecersiz), `json_sozluk()`;
+  `Aday.modeller` her aday için model kimliği, türü ve liste özeti.
+  `sozluk()` ve CSV artık kaynak, tarih türü, belgesel doğrulama, rejim, model
+  türü ve parametreleri, yapılandırılmış adaylar (`adaylar_json`) ve paket
+  sürümünü taşır (OT-R2-03).
+- `miladi_sonuc(tarih)`: ters yön için yapılandırılmış sonuç; bütün Malî
+  modellerin etiketi, durum ve uyarılar. 1839-1840 kaynak çelişkisi etiketler
+  aynı olsa da gösterilir; 1926 sonrası ve 1677 öncesi için doğru kapsam
+  iletisi (OT-R2-06).
+- Komut satırı: tek tarih komutlarında ve `bul`'da `--json`; `toplu --kati` ve
+  `--reddedilen`; `profiller` duyarlılık profillerini ve liste özetlerini de
+  listeler.
+- `toplu`: `ham_alanlar` sütunu; `TopluOzet.reddedilen`, `TopluOzet.temiz_mi`.
+
+### Düzeltilenler
+- Malî tarihlerde ay ve gün model kapsamından önce denetlenir: 1255/0/0,
+  1255/3/32, 1255/2/31 ve 1154/2/31 artık `gecersiz`, sıvış iletisi vermez
+  (OT-R2-01).
+- Paketin ayrılmış bir kimliğini farklı bir sıvış listesiyle taşıyan özel profil
+  reddedilir; 1256 sonrası tek model yolda da profil denetlenir (OT-R2-02).
+- Başlıktan fazla ya da **eksik** alanı olan CSV satırları kayıpsız korunur: ham
+  alanlar JSON listesi olarak ana çıktıda, istenirse ayrı reddedilen dosyasında
+  olduğu gibi (OT-05 kalan kısmı).
+- `toplu` çıkış kodu: geçersiz ya da bozuk satır varsa 1 (önce 0); `--kati` ile
+  belirsiz satırlar da 1 (OT-R2-03).
+- `tarihleri_bul`: "/" ya da "." ile ayrılmış katalog kısaltmaları büyük-küçük
+  harf duyarsız (29/za/1306, 29/ZA/1306); 3 basamaklı günler (100 Safer 1300)
+  `gecersiz` bulgu olarak döner; ay adından sonra iki tanınmayan sözcük de
+  uyarıyla bulunur; bulgu her satırda model kimliğini yazar (OT-R2-04, OT-06).
+- Hicrî 9666 Rebîülâhir 2 (= 31.12.9999) varsayılan ±2 gün toleransla da
+  çevrilir; aralık Python tarih sınırında kırpılır ve uyarı verilir. `sapma`
+  0-30 ile sınırlı; taşan değerler `OverflowError` yerine `ValueError` verir
+  (OT-R2-05, OT-08).
+- `--tablo-guvenli`: tam genişlik `＝ ＋ － ＠` ve yeni satırla başlayan hücreler
+  de korunur (OT-13).
+
+### Değişenler
+- Malî 1255 `profil-disi` yerine `cozulemedi` döner.
+- CSV çıktısına yeni sütunlar eklendi (yukarıda); `toplu` geçersiz satırda 1 ile
+  çıkar.
+- README: "her sonuç" iddiası yapılandırılmış API'ye daraltıldı; Hicrî üst sınır,
+  1256 sonrası eşitliğin kapsamı, çıkarım sınırları, CSV koruma kapsamı,
+  1255 durumu ve 157/6/4/1 dağılımının anlamı açıkça yazıldı.
+
 ## [0.5.0] - 2026-12-21
 
 Bağımsız hakem raporundaki (21 Aralık 2026) bulgulara göre esaslı düzeltme.
@@ -114,7 +172,8 @@ Her bulgu önce başarısız bir regresyon testiyle kaydedildi
 - Rumî (1840-1925) ↔ Miladî çeviri, 1917 düzeltmesi dahil.
 - Ay adlarında yazım farklarına dayanıklı çözümleme, `metinden_cevir`.
 
-[Yayımlanmamış]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.0...HEAD
+[Yayımlanmamış]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.2.0...v0.3.0

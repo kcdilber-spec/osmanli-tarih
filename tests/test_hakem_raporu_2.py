@@ -8,7 +8,6 @@ import csv
 import dataclasses
 import io
 import json
-import os
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -249,7 +248,8 @@ class R2_06_TersDonusum(unittest.TestCase):
 
     def test_cli_1930(self):
         _, cikti, _ = _calistir(["miladi", "1930-01-01"])
-        self.assertIn("1925", cikti.split("Malî")[1])
+        mali_satiri = next(s for s in cikti.splitlines() if s.startswith("Malî"))
+        self.assertIn("1925", mali_satiri)
 
     def test_profiller_komutu_duyarlilik_listeler(self):
         _, cikti, _ = _calistir(["profiller"])

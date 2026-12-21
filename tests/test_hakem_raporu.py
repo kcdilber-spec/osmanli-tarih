@@ -53,7 +53,8 @@ class OT01_MaliProfilVeBelirsizlik(unittest.TestCase):
         self.assertEqual((s.miladi, s.durum), (date(1839, 6, 13), "belirsiz"))
         self.assertTrue(any("1839" in u for u in s.uyarilar), s.uyarilar)
         s = ot.cevir_sonuc("mali", 1255, "Haziran", 1)
-        self.assertEqual((s.miladi, s.durum), (None, "profil-disi"))
+        # 0.5.1 (OT-R2-01): hiçbir model 1255'i kullanmıyor -> "cozulemedi"
+        self.assertEqual((s.miladi, s.durum), (None, "cozulemedi"))
         self.assertTrue(any("1839" in u for u in s.uyarilar), s.uyarilar)
         self.assertEqual(ot.cevir_sonuc("mali", 1256, "Mart", 1).durum, "kural")
 
