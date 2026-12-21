@@ -1,4 +1,4 @@
-include CHANGELOG.md CITATION.cff .zenodo.json CONTRIBUTING.md SECURITY.md requirements-dev.txt
+include CHANGELOG.md CITATION.cff .zenodo.json CONTRIBUTING.md SECURITY.md YAYIN.md requirements-dev.txt
 graft tests
 graft veri
 graft dev

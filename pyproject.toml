@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osmanli-tarih"
-version = "0.5.1"
+version = "0.5.2"
 description = "Osmanlı dönemi Hicrî, Rumî ve Malî tarihlerini Miladî takvime çevirir (Ottoman Hijri, Rumi and fiscal date converter)"
 readme = "README.md"
 license = "MIT"

@@ -54,8 +54,13 @@ gelenekleri ayrıca değerlendirilmelidir.
 
 ## Kurulum
 
-Python 3.10 veya üstü gerekir. Paketin başka bağımlılığı yoktur. Paket henüz
-PyPI'da yayımlanmadı; kaynaktan kurulur:
+Python 3.10 veya üstü gerekir. Paketin başka bağımlılığı yoktur.
+
+```bash
+pip install osmanli-tarih        # PyPI'da yayımlandıktan sonra
+```
+
+Ya da kaynaktan:
 
 ```bash
 git clone https://github.com/kcdilber-spec/osmanli-tarih
@@ -264,8 +269,9 @@ SHA-256 özetleriyle listeler.
 1. **Birim ve regresyon testleri** (`tests/`): dönüm noktaları, geçişlerde önceki
    ve sonraki gün (1709, 1742, 1775, 1807, 1839/1840, 1872, 1917, 1918, 1926),
    gidiş-dönüş, geçersiz girdiler. `tests/test_hakem_raporu.py` ve
-   `tests/test_hakem_raporu_2.py` iki bağımsız hakem raporundaki (21.12.2026)
-   karşı örnekleri beklenen durum ve alanlarıyla içerir.
+   `tests/test_hakem_raporu_2.py`, yapay zekâ aracıyla (ChatGPT) yapılmış iki
+   dış kod incelemesindeki (21.12.2026) karşı örnekleri beklenen durum ve
+   alanlarıyla içerir. Bu incelemeler insan hakem incelemesi değildir.
 2. **Kaynaklı tarihler** (`veri/dogrulama.csv`): yayımlanmış kaynaklarda karşılığı
    verilen 26 tarih; her satırda eser, sayfa, belge numarası, URL/DOI, tarih
    rejimi (Gregoryen/Jülyen), transkripsiyon ve kaynak türü (birincil/ikincil).

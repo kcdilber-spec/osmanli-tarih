@@ -5,7 +5,16 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+## [0.5.2] - 2026-12-21
+
+İlk herkese açık sürüm adayı. Kod davranışı 0.5.1 ile aynıdır.
+
 ### Eklenenler
+- Yayın iş akışı (`.github/workflows/yayin.yml`): yalnız GitHub'da sürüm
+  yayımlanınca çalışır; testler, etiket-sürüm eşitliği, `twine check`,
+  SHA-256 özetleri ve onay kapılı `pypi` ortamından PyPI "trusted publisher"
+  yüklemesi. `YAYIN.md`: adım adım yayın rehberi.
+- GitHub eylemleri sürüm etiketi yerine commit SHA'larına sabitlendi.
 - `veri/mali_yil_etiketleri.csv` ve `tests/test_mali_yil_etiketleri.py`: 13 Malî
   yıl için kaynaklı yılbaşı ya da sıvış kaydı; her satırda doğrulama durumu
   (dogrulandi, kismen, celiskili, dogrulanamadi). Satırlar yapay zekâ aracıyla
@@ -18,9 +27,15 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
   1 Muharrem 1100 ve 1255, 29 Safer 1300 ile 1 Rebîülevvel 1300, Kānûn-ı Esâsî
   için BOA atfı ve TTK kılavuzunun haftanın günüyle düzeltilmiş 1580 örneği.
 
+### Değişenler
+- Önceki sürüm notlarında ve testlerde "bağımsız hakem raporu" olarak anılan
+  incelemelerin yapay zekâ aracıyla (ChatGPT) yapılmış dış kod incelemeleri
+  olduğu açıkça yazıldı; bunlar insan hakem incelemesi değildir.
+
 ## [0.5.1] - 2026-12-21
 
-İkinci bağımsız hakem raporundaki (21 Aralık 2026) 0.5.1 kabul kapısı (bölüm
+Yapay zekâ aracıyla (ChatGPT) yapılan ikinci dış kod incelemesindeki
+(21 Aralık 2026) 0.5.1 kabul kapısı (bölüm
 7.2), OT-R2-01 ... OT-R2-06 ve README iddialarının daraltılması (bölüm 6.1).
 Karşı örnekler önce başarısız regresyon testi olarak kaydedildi
 (`tests/test_hakem_raporu_2.py`, 0.5.0'da 28 testin 26'sı başarısız); testler
@@ -78,7 +93,8 @@ beklenen durumu ve alanları doğrular.
 
 ## [0.5.0] - 2026-12-21
 
-Bağımsız hakem raporundaki (21 Aralık 2026) bulgulara göre esaslı düzeltme.
+Yapay zekâ aracıyla (ChatGPT) yapılan ilk dış kod incelemesindeki (21 Aralık
+2026) bulgulara göre esaslı düzeltme.
 Her bulgu önce başarısız bir regresyon testiyle kaydedildi
 (`tests/test_hakem_raporu.py`). Aritmetik çekirdek değişmedi.
 
@@ -185,7 +201,8 @@ Her bulgu önce başarısız bir regresyon testiyle kaydedildi
 - Rumî (1840-1925) ↔ Miladî çeviri, 1917 düzeltmesi dahil.
 - Ay adlarında yazım farklarına dayanıklı çözümleme, `metinden_cevir`.
 
-[Yayımlanmamış]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.1...HEAD
+[Yayımlanmamış]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/kcdilber-spec/osmanli-tarih/compare/v0.3.0...v0.4.0
