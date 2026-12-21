@@ -4,36 +4,54 @@
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE)
 
 Osmanlı dönemi **Hicrî**, **Rumî** ve **Malî** tarihlerini **Miladî** takvime ve
-birbirine çeviren, bağımlılığı olmayan küçük bir Python paketi.
+birbirine çeviren, bağımlılığı olmayan küçük bir Python paketi. Denetlenebilir bir
+**araştırma yazılımı prototipidir**: her sonuç hangi modelle hesaplandığını,
+kaynağını, olası adayları ve uyarıları birlikte verir.
 
 *English summary: [below](#english).*
 
-## Neden?
+## Ne yapar, ne yapmaz
 
-Yaygın Hicrî paketler çoğunlukla yalnız 1924 sonrasını (Ümmü'l-Kurâ takvimi)
-kapsıyor ve Rumî ile Malî takvimleri hiç tanımıyor. Arşivle çalışan tarihçi,
-edebiyatçı ve kütüphaneciler için Osmanlı dönemini kapsayan, kaynaklarını ve
-belirsizliklerini açıkça yazan bir araç gerekiyor.
+- Rumî takvimi (1840-1925) resmî kurallarıyla çevirir.
+- Hicrî tarihleri **tablo (aritmetik) takvimiyle** çevirir. Osmanlı belgelerindeki
+  aylar hilalin gözlemiyle başladığı için gerçek tarih 1-2 gün farklı olabilir.
+- 1840 öncesi Malî tarihleri **model** olarak çevirir. Malî yıl etiketleri
+  (sıvış yılları) kaynaklar arasında tartışmalıdır; paket tek bir "doğru" liste
+  seçmez, modellerin farkını gösterir.
+- Bir sonucu belgeyle doğrulamaz. Arşiv belgesindeki tarihin karşılığı için
+  sonuç, belgedeki haftanın günü ve başka tarihlerle birlikte değerlendirilmelidir.
 
-## Desteklenen takvimler
+## Benzer araçlar
 
-| Takvim | Kapsam | Yöntem |
-|---|---|---|
-| Hicrî | 1 Muharrem 1'den itibaren | Aritmetik (tablo) takvim; gerçek tarih ±1-2 gün sapabilir |
-| Rumî | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13 Mart 1840 - 31 Aralık 1925) | Jülyen günler, Mart yılbaşı, 1917 düzeltmesi |
-| Malî | 1 Mart 1088 - 1255 (1677-1840) | Jülyen günler, Hicrî yıl numarası, sıvış yılları |
+Tarih çevirme ve toplu çevirme tek başına yeni değildir:
+
+- Türk Tarih Kurumu'nun çevrimiçi *Tarih Çevirme Kılavuzu* ve Dijital Tarih
+  Akademisi'nin çevirme aracı Hicrî, Rumî ve Miladî çeviri yapar.
+- Till Grallert'in [xslt-calendar-conversion](https://github.com/tillgrallert/xslt-calendar-conversion)
+  çalışması (2014'ten bu yana, XSLT) Hicrî, Jülyen/Rumî, Malî ve Kıptî takvimleri
+  JDN yaklaşımıyla kapsar.
+- [convertdate](https://pypi.org/project/convertdate/) Python'da Hicrî, Gregoryen ve
+  Jülyen takvimleri kapsar; Rumî ve Malî rejimlerini kapsamaz.
+
+Bu paketin katkısı: Türkçe odaklı, bağımlılıksız bir Python API ve komut satırı;
+Malî sıvış belirsizliğinin açık modellenmesi; arşiv katalog kısaltmaları; metin
+içinden tarih bulma; CSV toplu çeviri ve kaynaklı, yeniden üretilebilir bir
+doğrulama tablosu.
+
+## Takvimler ve modeller
+
+| Takvim | Kapsam | Model kimliği | Sonuç türü |
+|---|---|---|---|
+| Hicrî | 1-9666 | `hicri-tablo-II-sivil` | Aritmetik; gerçek tarih ±1-2 gün sapabilir |
+| Rumî | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13.03.1840 - 31.12.1925) | `rumi-resmi-1840-1925` | Resmî takvim kuralı |
+| Malî | 1 Mart 1088 - 1255 (1677-1840) | `mali-akgur-kural` (varsayılan) ve diğer profiller | Kuramsal model |
 
 1256 ve sonrasında Malî takvim Rumî takvimle aynıdır.
 
 ## Kurulum
 
-Python 3.10 veya üstü gerekir. Paketin başka bağımlılığı yoktur.
-
-```bash
-pip install osmanli-tarih
-```
-
-PyPI'da yayımlanana kadar kaynaktan kurulabilir:
+Python 3.10 veya üstü gerekir. Paketin başka bağımlılığı yoktur. Paket henüz
+PyPI'da yayımlanmadı; kaynaktan kurulur:
 
 ```bash
 git clone https://github.com/kcdilber-spec/osmanli-tarih
@@ -43,155 +61,258 @@ pip install .
 
 ## Kullanım
 
+### Önerilen: tek tip sonuç
+
+```python
+import osmanli_tarih as ot
+
+s = ot.cevir_sonuc("mali", 1155, "Mart", 1)
+s.miladi       # date(1742, 3, 12)  (varsayılan modelin sonucu)
+s.durum        # "belirsiz"
+s.model        # "mali-akgur-kural"
+s.uyarilar     # ("1155 yıl numarası şu modellerde hiç kullanılmaz (sıvış): mali-sahillioglu-hibrit", ...)
+
+s = ot.cevir_sonuc("mali", 1154, "Mart", 1)
+s.miladi, s.durum   # (None, "profil-disi"): varsayılan modelde 1154 yok
+s.adaylar           # (Aday(date(1742, 3, 12), "mali-sahillioglu-hibrit"),)
+
+s = ot.metinden_sonuc("4 Zilhicce 987", "hicri")
+s.gosterim     # "1580-02-01 (öncül Gregoryen) = Jülyen 1580-01-22"
+s.aralik       # (date(1580, 1, 30), date(1580, 2, 3))
+s.sozluk()     # CSV/JSON için düz sözlük
+```
+
+`Sonuc` alanları: `miladi`, `julyen`, `gosterim`, `durum`, `model`, `adaylar`,
+`aralik`, `uyarilar`, `kaynak`, `tarih_turu`, `belgesel_dogrulama`, `hata`.
+
+| `durum` | Anlamı |
+|---|---|
+| `kural` | Resmî takvim kuralı (Rumî 1840-1925) |
+| `aritmetik` | Hicrî tablo takvimi; gerçek gün `aralik` içinde aranmalı |
+| `model` | 1840 öncesi Malî; bütün modeller aynı günü veriyor, ama belgeyle doğrulanmadı |
+| `belirsiz` | Modeller farklı gün veriyor, bazı modellerde yıl yok ya da kaynaklar tartışmalı |
+| `profil-disi` | Seçilen model bu tarihi tanımıyor, başka bir okuma tanıyor; `adaylar` dolu |
+| `gecersiz` | Hiçbir modelde olanaksız ya da çözümlenemeyen girdi |
+
+`cevir_sonuc` ve `metinden_sonuc` tarih hatalarında istisna fırlatmaz; sorunu
+`durum` ve `hata` alanlarında döndürür.
+
+### Tek model işlevleri
+
 ```python
 from datetime import date
-import osmanli_tarih as ot
 
 ot.hicri_to_miladi(1300, "Rebîülevvel", 12)    # date(1883, 1, 21)
 ot.rumi_to_miladi(1332, "Şubat", 15)           # date(1917, 2, 28)
-ot.metinden_cevir("1 Mart 1256", "rumi")       # date(1840, 3, 13)
 str(ot.miladi_to_rumi(date(1917, 3, 1)))       # "1 Mart 1333"
-str(ot.miladi_to_hicri(date(1876, 8, 31)))     # "10 Şâban 1293"
-
-# 1840 öncesi Malî takvim (1677-1840):
-ot.mali_to_miladi(1200, "Mart", 1)             # date(1786, 3, 12)
-str(ot.miladi_to_mali(date(1800, 6, 1)))       # "20 Mayıs 1214"
-
-# Hicrî tarihin olası aralığı ve belgedeki gün adına göre daraltma:
+ot.mali_to_miladi(1200, "Mart", 1)             # date(1786, 3, 12), varsayılan model
+ot.mali_to_miladi(1154, 3, 1, profil="mali-sahillioglu-hibrit")   # date(1742, 3, 12)
+ot.miladi_to_mali_adaylari(date(1742, 3, 12))  # her modelin Malî etiketi
+ot.donustur("rumi", 1333, "Mart", 1, "hicri")  # Tarih: 7 Cemâziyelevvel 1335
 ot.olasi_aralik(1293, "Zilhicce", 7)           # (date(1876, 12, 22), date(1876, 12, 26))
 ot.hafta_gunuyle_esle(1300, "Rebîülevvel", 12, "Cuma")   # [date(1883, 1, 19)]
-
-# Devlet Arşivleri katalog biçimi ve kısaltmaları (M, S, Ra, R, Ca, C, B, Ş, N, L, Za, Z):
-ot.metinden_cevir("29/Za/1306", "hicri")
-ot.metinden_cevir("fî 12 Rebîülevvel sene 1300", "hicri")
-
-# Bir belge metnindeki bütün tarih ifadelerini bul ve çevir:
-for b in ot.tarihleri_bul("... fî 12 Rebîülevvel sene 1300 ... 15 Şubat 1332 ..."):
-    print(b.metin, b.takvim, b.miladi, b.hata)
 ```
 
+Bu işlevler tek bir modelin sonucunu döndürür ve geçersiz girdide `GecersizTarih`
+fırlatır. Miladî sonuçlar `datetime.date`'tir; 15 Ekim 1582 öncesi için bu
+**öncül (proleptik) Gregoryen** tarihtir. Jülyen karşılık için `Sonuc.julyen`
+ya da `Sonuc.gosterim` kullanın.
+
 Ay adları yazım farklarına dayanıklıdır: `Rebiülevvel`, `rebiulevvel`, `3`;
-`Teşrin-i Evvel`, `tesrinievvel`, `Ekim` aynı ayı verir.
+`Teşrin-i Evvel`, `tesrinievvel`, `Ekim` aynı ayı verir. Devlet Arşivleri katalog
+kısaltmaları (M, S, Ra, R, Ca, C, B, Ş, N, L, Za, Z) ve `29/Za/1306` biçimi tanınır.
+
+### Metinden tarih bulma
+
+```python
+for b in ot.tarihleri_bul("... fî 12 Rebîülevvel sene 1300 ... 1 Mart 1155 ..."):
+    print(b.metin, b.takvim, b.miladi, b.durum, b.uyarilar)
+```
+
+Sınırlar: takvim yalnız **ay adından** çıkarılır, belge bağlamı okunmaz. Jülyen
+ay adı ve 1256 öncesi yıl Malî sayılır; bu varsayım uyarı olarak yazılır ve
+sonuç `belirsiz` olur. Yıl 3-4 basamaklı olmalıdır (Hicrî ay adlarıyla 100-1500;
+Jülyen ay adlarıyla en çok 1341, daha büyük yıllar Miladî sayılıp atlanır).
+Geçersiz günler atlanmaz, `gecersiz` bulgu olarak döner. Modern ay adları (Ocak,
+Ekim, Kasım, Aralık) ve ay adından sonra gelen tanınmayan sözcükler uyarıyla
+işaretlenir.
 
 ### Komut satırı
 
 ```bash
 osmanli-tarih hicri "12 Rebîülevvel 1300" --gun Cuma
 osmanli-tarih rumi "15 Şubat 1332"
-osmanli-tarih mali "1 Mart 1200"               # sıvışa yakın yıllarda uyarı da verir
-osmanli-tarih miladi 1917-03-01
-osmanli-tarih hicri 29/Za/1306
-osmanli-tarih bul belge.txt                    # metindeki tarihleri listeler
+osmanli-tarih mali "1 Mart 1155"               # durum, model, adaylar, uyarılar
+osmanli-tarih mali "1 Mart 1154" --profil mali-sahillioglu-hibrit
+osmanli-tarih miladi 1742-03-12                # Hicrî, Rumî, Malî (bütün modeller), Jülyen
+osmanli-tarih profiller                        # Malî modelleri ve kaynakları
+osmanli-tarih bul belge.txt                    # metin, takvim, sonuç, durum, adaylar, uyarılar
 osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv
 osmanli-tarih tablo --bas 1200 --son 1342 -o muharrem.csv
 ```
 
-**Toplu çeviri:** CSV'deki bütün sütunlar korunur; sona `miladi`, `gun_adi`,
-`olasi_bas`, `olasi_son` ve `hata` sütunları eklenir. Ayırıcı (`,` `;` sekme)
-kendiliğinden tanınır. Çevrilemeyen satırlar silinmez, nedeni `hata` sütununa yazılır.
+**Toplu çeviri:** CSV'deki bütün sütunlar ve değerler korunur; sona `miladi`,
+`julyen`, `gun_adi`, `olasi_bas`, `olasi_son`, `durum`, `model`, `adaylar`,
+`uyari` ve `hata` sütunları eklenir. Bu adlardan biri girdide zaten varsa iş
+reddedilir; `--onek ot_` ile eklenen sütunlara ön ek verilir. Yinelenen başlık
+reddedilir. Başlıktan fazla alanı olan satır silinmez, `hata` sütununa yazılır.
+Çıktıyı elektronik tabloda açacaksanız `--tablo-guvenli` kullanın: `=`, `+`, `-`,
+`@` ile başlayan hücrelerin başına `'` konur. Çıktı önce geçici dosyaya yazılır;
+çıktı girdiyle aynı dosyaysa iş reddedilir ve hata olursa eski çıktı değişmez.
 
 **Karşılaştırma tablosu:** `veri/muharrem_1_1500.csv` her Hicrî yılın 1 Muharrem'ini
-Miladî ve Jülyen tarih, haftanın günü ve artık yıl bilgisiyle verir. Basılı çevirme
-tablolarıyla satır satır karşılaştırmak için hazırlanmıştır.
+öncül Gregoryen ve Jülyen tarih, haftanın günü ve artık yıl bilgisiyle verir.
+Basılı çevirme tablolarıyla satır satır karşılaştırmak içindir; bağımsız bir
+tarihî altın veri seti değildir.
+
+## Malî takvim ve sıvış yılları
+
+Kaynaklarda bulunanlar:
+
+- 4 Safer 1088 (8 Nisan 1677) tarihli fermanla başlar (Akgür). Paket ilk yıl
+  olarak 1 Mart 1088 = Jülyen 1 Mart 1677'yi alır; bu bir varsayımdır.
+- Yıl Jülyen 1 Mart'ta başlar; yıl numarası, 1 Mart'ın içinde bulunduğu Hicrî
+  yılın numarasıdır (Akgür). Bu kurala göre yaklaşık 33 yılda bir Hicrî yıl
+  numarası atlanır: **sıvış yılı**.
+- 1 Mart 1256 = 9 Muharrem 1256 = 13 Mart 1840 (Akgür; Özsaray 2019).
+- 1 Mart 1288 = 3 Muharrem 1289 = 13 Mart 1872: eşitleme bırakıldı (Akgür).
+
+Kaynaklar arasındaki gerilim, **çözülmedi**:
+
+- Kural tablo Hicrî takvimiyle uygulanınca sıvış yılları 1121, 1154, 1188, 1221
+  ve 1255 çıkar. Akgür 1255'i sıvış yılı olarak anar.
+- Halil Sahillioğlu ("Sıvış Yılı Buhranları", 1967-68, s. 102) 33 yıllık döngüden
+  1155 (1742), 1189 (1775), 1222 (1807) ve 1256 (1840) yıllarını verir; bu yıllar
+  için düşme kararı belgesi göstermez. Aynı makalenin s. 83'ünde 1255 ve 1288'in
+  fiilen düşülmediği yazılıdır. Makalede aktarılan 1152 (1740) tarihli bir belge
+  1154'te tedahül beklendiğini söyler.
+- Osmanlı ay başları gözleme dayandığından tablo takvimiyle 1-2 gün fark olabilir.
+  1 Mart'ın 1 Muharrem'e 2 günden yakın düştüğü 1709, 1774 ve 1807'de kuralın
+  sonucu bu farka duyarlıdır.
+
+Paketin Malî modelleri (`osmanli-tarih profiller`):
+
+| Profil | Tür | Sıvış yılları | Not |
+|---|---|---|---|
+| `mali-akgur-kural` (varsayılan) | kuramsal | 1121, 1154, 1188, 1221, 1255 | Akgür'ün kuralı, tablo Hicrî takvimiyle |
+| `mali-sahillioglu-hibrit` | model | 1121, 1155, 1189, 1222, 1255 | Sahillioğlu'nun 1742/1775/1807 yılları; onun 1256'sı yerine 1255 düşürülür. **Tarihçi tarafından doğrulanmış kronoloji değildir.** |
+| `mali-akgur-kural/ay-basi-erken-1g`, `...-erken-2g` | model | 1120, ...; 1120, 1154, 1187, ... | Duyarlılık: ay başları tablodan 1-2 gün erken |
+
+`cevir_sonuc("mali", ...)` bütün bu modelleri birlikte hesaplar: günler farklıysa
+ya da bir modelde yıl numarası yoksa sonuç `belirsiz` ya da `profil-disi` olur.
+1254 ve 1255 yılları (1839-1840 geçişi) her zaman `belirsiz` işaretlenir. 1840
+öncesi 168 Malî yıldan 157'sinde modeller aynı günü verir (`model`); 6 yıl
+`belirsiz`, 5 yıl varsayılan modelde `profil-disi` çıkar.
 
 ## Doğrulama
 
-Paket üç yoldan sınanır:
+1. **Birim ve regresyon testleri** (`tests/`): dönüm noktaları, geçişlerde önceki
+   ve sonraki gün (1709, 1742, 1775, 1807, 1839/1840, 1872, 1917, 1918, 1926),
+   gidiş-dönüş, geçersiz girdiler. `tests/test_hakem_raporu.py` bağımsız hakem
+   raporundaki (21.12.2026) karşı örnekleri içerir.
+2. **Kaynaklı tarihler** (`veri/dogrulama.csv`): yayımlanmış kaynaklarda karşılığı
+   verilen 19 tarih; her satırda eser, sayfa, belge numarası, URL/DOI, tarih
+   rejimi (Gregoryen/Jülyen), transkripsiyon ve kaynak türü (birincil/ikincil).
+   Rumî ve Malî satırlar tam tutmalı, Hicrî satırlarda kaynaktaki gün olası
+   aralıkta kalmalıdır.
+3. **Çapraz denetim** (`dev/capraz_kontrol.py`, `requirements-dev.txt`):
+   1700-1950 arasındaki her gün için sabitlenmiş convertdate sürümüyle
+   karşılaştırma (91.675 gün, uyuşmazlık 0). Bu, Hicrî tablo modelinin ve Rumî
+   Jülyen gün karşılığının uygulanışını doğrular; tarihî gözlem takvimini ya da
+   Rumî/Malî **yıl etiketlerini** doğrulamaz.
 
-1. **Birim testleri** (`tests/`): bilinen dönüm noktaları, gidiş-dönüş çevirileri,
-   geçersiz tarihler, sıvış yılları.
-2. **Kaynaklı tarihler** (`veri/dogrulama.csv`, `tests/test_dogrulama.py`): yayımlanmış
-   kaynaklarda karşılığı verilmiş tarihler. Rumî ve Malî tarihler tam tutmalıdır;
-   Hicrî tarihlerde kaynaktaki gün, paketin verdiği olası aralıkta kalmalıdır.
-3. **Çapraz denetim** (`dev/capraz_kontrol.py`): 1700-1950 arasındaki her gün için
-   bağımsız [convertdate](https://pypi.org/project/convertdate/) kütüphanesiyle
-   karşılaştırma (91.675 gün, uyuşmazlık 0).
+Gidiş-dönüş testleri kendi içinde tutarlılığı gösterir, tarihsel doğruluğu
+kanıtlamaz. **1677-1840 Malî dönemi için dış kaynaklı bir doğrulama satırı
+henüz yoktur**; tablodaki tek Malî satır (1288/1872) Rumî döneme aittir.
 
-Testler her değişiklikte GitHub Actions'ta Python 3.10-3.14 ile çalışır.
+| Olay | Kaynaktaki tarih | Kaynağa göre Miladî | Paketin sonucu | Fark (gün) | Kaynak türü |
+|---|---|---|---|---|---|
+| 4 Safer 1088 tarihli Malî takvim fermanı | 4 Safer 1088 (Hicrî) | 08.04.1677 | 08.04.1677 | 0 | ikincil |
+| Takvîm-i Vekāyi ilk sayısı | 25 Cemâziyelevvel 1247 (Hicrî) | 01.11.1831 | 01.11.1831 | 0 | ikincil |
+| Rumî takvimin başlangıcı | 1 Mart 1256 (Rumî) | 13.03.1840 | 13.03.1840 | 0 | ikincil |
+| Rumî takvimin başlangıcı | 9 Muharrem 1256 (Hicrî) | 13.03.1840 | 13.03.1840 | 0 | ikincil |
+| 1 Mart 1257 = 19 Muharrem 1257 | 19 Muharrem 1257 (Hicrî) | 13.03.1841 | 13.03.1841 | 0 | ikincil |
+| 1 Mart 1258 = 30 Muharrem 1258 | 30 Muharrem 1258 (Hicrî) | 13.03.1842 | 13.03.1842 | 0 | ikincil |
+| 1288 sıvışı | 1 Mart 1288 (Malî) | 13.03.1872 | 13.03.1872 | 0 | ikincil |
+| 1288 sıvışı | 3 Muharrem 1289 (Hicrî) | 13.03.1872 | 13.03.1872 | 0 | ikincil |
+| Kānûn-ı Esâsî'nin ilanı | 11 Kânûn-ı Evvel 1292 (Rumî) | 23.12.1876 | 23.12.1876 | 0 | birincil (çeviri) |
+| Kānûn-ı Esâsî'nin ilanı | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 | birincil (çeviri) |
+| Gazete künyesi | 7 Nisan 1327 (Rumî) | 20.04.1911 | 20.04.1911 | 0 | ikincil (görsel) |
+| Gazete künyesi | 21 Rebîülâhir 1329 (Hicrî) | 20.04.1911 | 21.04.1911 | +1 | ikincil (görsel) |
+| 1917 düzeltmesinden önceki son gün | 15 Şubat 1332 (Rumî) | 28.02.1917 | 28.02.1917 | 0 | ikincil |
+| 1917 düzeltmesinden sonraki ilk gün | 1 Mart 1333 (Rumî) | 01.03.1917 | 01.03.1917 | 0 | ikincil |
+| 1334 yılının ilk günü | 1 Kânûn-ı Sânî 1334 (Rumî) | 01.01.1918 | 01.01.1918 | 0 | ikincil |
+| 364 sayılı Kanun (Cumhuriyetin ilanı) | 29 Teşrîn-i Evvel 1339 (Rumî) | 29.10.1923 | 29.10.1923 | 0 | ikincil |
+| 698 sayılı Kanun'un kabulü | 26 Kânûn-ı Evvel 1341 (Rumî) | 26.12.1925 | 26.12.1925 | 0 | birincil |
+| 698 sayılı Kanun'un kabulü | 9 Cemâziyelâhir 1344 (Hicrî) | 26.12.1925 | 25.12.1925 | -1 | birincil |
+| 698 sayılı Kanun, md. 2: Rumî takvimin son günü | 31 Kânûn-ı Evvel 1341 (Rumî) | 31.12.1925 | 31.12.1925 | 0 | birincil |
 
-| Olay | Kaynaktaki tarih | Kaynağa göre Miladî | Paketin sonucu | Fark (gün) |
-|---|---|---|---|---|
-| Takvîm-i Vekāyi ilk sayısı | 25 Cemâziyelevvel 1247 (Hicrî) | 01.11.1831 | 01.11.1831 | 0 |
-| Rumî takvimin başlangıcı | 1 Mart 1256 (Rumî) | 13.03.1840 | 13.03.1840 | 0 |
-| Rumî takvimin başlangıcı | 9 Muharrem 1256 (Hicrî) | 13.03.1840 | 13.03.1840 | 0 |
-| 1288 sıvışı | 1 Mart 1288 (Malî) | 13.03.1872 | 13.03.1872 | 0 |
-| 1288 sıvışı | 3 Muharrem 1289 (Hicrî) | 13.03.1872 | 13.03.1872 | 0 |
-| Kānûn-ı Esâsî'nin ilanı | 11 Kânûn-ı Evvel 1292 (Rumî) | 23.12.1876 | 23.12.1876 | 0 |
-| Kānûn-ı Esâsî'nin ilanı | 7 Zilhicce 1293 (Hicrî) | 23.12.1876 | 24.12.1876 | +1 |
-| Gazete künyesi | 7 Nisan 1327 (Rumî) | 20.04.1911 | 20.04.1911 | 0 |
-| Gazete künyesi | 21 Rebîülâhir 1329 (Hicrî) | 20.04.1911 | 21.04.1911 | +1 |
-| 1917 düzeltmesinden önceki son gün | 15 Şubat 1332 (Rumî) | 28.02.1917 | 28.02.1917 | 0 |
-| 1917 düzeltmesinden sonraki ilk gün | 1 Mart 1333 (Rumî) | 01.03.1917 | 01.03.1917 | 0 |
-| 1334 yılının ilk günü | 1 Kânûn-ı Sânî 1334 (Rumî) | 01.01.1918 | 01.01.1918 | 0 |
-| 364 sayılı Kanun (Cumhuriyetin ilanı) | 29 Teşrîn-i Evvel 1339 (Rumî) | 29.10.1923 | 29.10.1923 | 0 |
-
-Her satırın kaynağı `veri/dogrulama.csv` dosyasındadır. Tablo
-`PYTHONPATH=src python dev/dogrulama_tablosu.py` ile yeniden üretilir. İki Hicrî
-tarihteki bir günlük fark beklenen bir sonuçtur: aritmetik takvim ayın başını
-hesapla bulur, Osmanlı belgelerinde ise ay hilalin görülmesiyle başlar.
-Yeni kaynaklı tarih eklemek en değerli katkılardan biridir.
+Tablo `PYTHONPATH=src python dev/dogrulama_tablosu.py` ile yeniden üretilir.
+Hicrî satırlardaki bir günlük farklar beklenen sonuçtur: tablo takvimi ayın başını
+hesapla bulur, belgelerde ise ay hilalin görülmesiyle başlar.
 
 ## Yöntem ve kaynaklar
 
-**Hicrî:** Aritmetik (tablo) Hicrî takvim kullanılır: 30 yıllık döngüde 2, 5, 7,
-10, 13, 16, 18, 21, 24, 26 ve 29. yıllar artıktır; 1 Muharrem 1 = Jülyen
-16 Temmuz 622. Osmanlı belgelerindeki aylar hilalin gözlemiyle başladığı için
-gerçek tarih **±1-2 gün** sapabilir. `olasi_aralik` bu aralığı, `hafta_gunuyle_esle`
-belgedeki gün adına uyan adayları verir.
+**Hicrî:** 30 yıllık döngüde 2, 5, 7, 10, 13, 16, 18, 21, 24, 26 ve 29. yıllar
+artıktır; 1 Muharrem 1 = Jülyen 16 Temmuz 622 Cuma. Van Gent'in sınıflandırmasında
+bu "Tip II, sivil başlangıç" tablo takvimidir; Tip I ve Perşembe başlangıçlı
+varyantlar başka sonuç verir. ±2 gün bir çalışma toleransıdır; istatistiksel güven
+aralığı ya da garanti değildir. Tablo profilinde 29 çeken bir ayın 30. günü
+reddedilmez: `profil-disi` döner ve "29. günün ertesi" adayı verilir; 31. gün
+gibi olanaksız girdiler `gecersiz` döner.
 
 **Rumî, 1840-1925:**
 - 1 Mart 1256 = 13 Mart 1840 ile başlar; günler Jülyen takvimidir, yıl Mart'ta başlar.
 - Mart-Aralık: Jülyen yılı = Rumî yıl + 584; Kânûn-ı Sânî ve Şubat: + 585.
-- 15 Şubat 1332'yi (28 Şubat 1917) 1 Mart 1333 izler; 16-29 Şubat 1332 yoktur.
+- 1917 düzenlemesi: 15 Şubat 1332'yi (28 Şubat 1917) 1 Mart 1333 izler.
+  16-28 Şubat 1332 (13 gün) atlandı; Jülyen 1917 artık yıl olmadığından 29 Şubat
+  1332 zaten yoktur.
 - 1333 yılı Mart-Aralık on aydır; 1334 yılı 1 Ocak 1918'de başlar ve günler Miladî'dir.
-- Takvim 31 Aralık 1925'te (31 Kânûn-ı Evvel 1341) sona erer.
+- 698 sayılı Kanun (md. 2): 31 Kânûn-ı Evvel 1341'i 1 Kânûn-ı Sânî 1926 izler.
 
-**Malî, 1677-1840:**
-- 4 Safer 1088 (8 Nisan 1677) fermanıyla başlar; paket ilk yıl olarak
-  1 Mart 1088 = Jülyen 1 Mart 1677'yi alır. Günler ve aylar Jülyen takvimidir,
-  yıl 1 Mart'ta başlar ve Şubat sonunda biter.
-- Yıl numarası, 1 Mart'ın içinde bulunduğu Hicrî yılın numarasıdır. Hicrî yıl
-  ~11 gün kısa olduğundan yaklaşık 33 yılda bir numara atlanır: **sıvış yılı**.
-- Bu kurala göre sıvış yılları **1121, 1154, 1188, 1221, 1255**. Atlanan bir yıl
-  girilirse hata verilir.
-- 1872'de yıl 1289 yerine 1288 yazıldı (1 Mart 1288 = 3 Muharrem 1289) ve
-  eşitleme bırakıldı. Bu yüzden 1256'dan itibaren Malî = Rumî'dir.
+Bu kurallar **resmî takvim tarihleri** içindir. Bütçe (malî) yılı ve belge
+türlerine göre farklı kullanım gelenekleri ayrıca değerlendirilmelidir.
 
 **Kaynaklar:**
-- A. Necati Akgür, "Takvim", *TDV İslâm Ansiklopedisi*: Malî takvimin kuralı,
-  başlangıcı, 1255 ve 1288 sıvışları.
-- Özsaray (2019), *Hazine-i Evrak* I: 1 Mart 1256 = 9 Muharrem 1256 = 13 Mart 1840.
-- Halil Sahillioğlu, "Sıvış Yılı Buhranları": alternatif sıvış listesi.
-- Wikipedia, "Rumi calendar": Rumî kurallar ve 1917 düzeltmesi.
+- A. Necati Akgür, "Takvim", *TDV İslâm Ansiklopedisi* 39, ss. 487-490: Malî
+  takvimin kuralı, başlangıcı, 1255 ve 1288 sıvışları, 1256-1258 yılbaşları.
+- Halil Sahillioğlu, "Sıvış Yılı Buhranları", *İÜ İktisat Fakültesi Mecmuası* 27
+  (1967-68), ss. 75-111 (özellikle ss. 83, 101-102).
+- M. Özsaray, "Osmanlı belgelerinde kullanılan tarih türleri", *Hazine-i Evrak* 1
+  (2019), ss. 28-41: 1 Mart 1256 = 9 Muharrem 1256 = 13 Mart 1840.
+- Takvimde Tarih Mebdeinin Tebdili Hakkında Kanun, No. 698 (Resmî Ceride 260,
+  2.1.1926).
+- R. H. van Gent, "Variants of the tabular Islamic calendar", Utrecht University.
+- Wikipedia, "Rumi calendar": 1917 ve 1918 düzenlemeleri için ikincil kaynak
+  (birincil metinlerle karşılaştırma bekliyor).
 - T.C. Cumhurbaşkanlığı Devlet Arşivleri Başkanlığı katalog kısaltmaları.
 
-## Bilinen belirsizlikler
+## Bilinen sınırlar ve açık işler
 
-- **Hicrî ±1-2 gün:** Aritmetik takvim gözleme dayalı ay başlarını tam veremez.
+- **Malî 1677-1840 belgeyle doğrulanmadı.** Sıvış yılları ve özellikle 1839-1840
+  geçişi birincil belgelerle, Unat'ın kılavuzu ve *Takvîmü's-Sinîn* tablolarıyla
+  karşılaştırılmalı. Bu, bir tarihçinin denetimini gerektirir.
+- **Hicrî ±1-2 gün:** Tablo takvimi gözleme dayalı ay başlarını tam veremez.
   Belgede haftanın günü yazıyorsa `hafta_gunuyle_esle` ile daraltın.
-- **Sıvış listesi:** Halil Sahillioğlu sıvış yıllarını 1121, 1155, 1189, 1222, 1256
-  olarak verir; kuralla hesaplanan 1154, 1188 ve 1221'den birer fazla. İki liste
-  yalnızca 1742, 1775 ve 1807 yılbaşlarında ayrışır. Farkın nedeni (aritmetik Hicrî
-  sapması, atlamanın uygulanma tarihi ya da etiketleme) belgelerle doğrulanmadı.
-  Sahillioğlu'nun sırasını kullanmak için:
-  `ot.mali_to_miladi(1154, 3, 1, sivis=mali.SAHILLIOGLU_SIVIS[:-1])`.
-  Komşu yıllar için `mali.uyari(yil)` açıklama döndürür.
-- **Yılbaşına yakın Muharrem:** 1709, 1774 ve 1807'de 1 Muharrem, 1 Mart'a 1-2 gün
-  yakın olduğundan aritmetik Hicrî takvim Malî yıl numarasını kaydırabilir.
-- **Rumî kuralların kaynağı:** Rumî kurallar şimdilik Wikipedia ve yukarıdaki
-  kaynaklara dayanıyor; Faik Reşit Unat'ın *Hicrî Tarihleri Milâdî Tarihe Çevirme
-  Kılavuzu* ile karşılaştırma henüz yapılmadı.
-- **Henüz kapsanmayanlar:** Rumî tarihlerin Hicrî yıl numaralarıyla karıştırıldığı
-  belgeler; Ümmü'l-Kurâ ya da gözleme dayalı Hicrî tablolar.
+- **1917 ve 1918 düzenlemeleri** şimdilik ikincil kaynaklara dayanıyor; 1917
+  kanun metni (Temelkuran 1971, Belge 3) ve 24 Kânûn-ı Evvel 1333 tamiminin aslı
+  karşılaştırılmadı.
+- **Kapsanmayanlar:** Rumî tarihlerin Hicrî yıl numaralarıyla karıştırıldığı
+  belgeler; Ümmü'l-Kurâ ya da gözleme dayalı Hicrî tablolar; bütçe yılına özgü
+  kullanımlar.
+- Veri dosyaları (`veri/`) depoda ve kaynak dağıtımında (sdist) bulunur, kurulan
+  pakete (wheel) dahil değildir.
 
 Uzman katkısına açığız: basılı bir tabloyla ya da belgeyle çelişen bir sonuç
-görürseniz lütfen kaynağıyla birlikte bir konu (issue) açın.
+görürseniz [CONTRIBUTING.md](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CONTRIBUTING.md)
+dosyasındaki biçimle bir konu (issue) açın. Güvenlik bildirimleri için
+[SECURITY.md](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/SECURITY.md).
 
 ## Geliştirme
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests
-pip install convertdate && PYTHONPATH=src python dev/capraz_kontrol.py
+pip install -r requirements-dev.txt && PYTHONPATH=src python dev/capraz_kontrol.py
 PYTHONPATH=src python dev/dogrulama_tablosu.py
 ```
 
@@ -199,9 +320,9 @@ Değişiklikler [CHANGELOG.md](https://github.com/kcdilber-spec/osmanli-tarih/bl
 
 ## Atıf ve lisans
 
-Bu paketi bir çalışmada kullanırsanız lütfen atıf yapın. Atıf bilgisi
-[CITATION.cff](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CITATION.cff) dosyasındadır; GitHub sayfasındaki "Cite this
-repository" bağlantısı APA ve BibTeX biçimini verir.
+Bu paketi bir çalışmada kullanırsanız lütfen sürüm numarasıyla atıf yapın. Atıf
+bilgisi [CITATION.cff](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CITATION.cff)
+dosyasındadır. Henüz bir DOI alınmadı.
 
 Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
@@ -209,69 +330,49 @@ Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
 ## English
 
-**osmanli-tarih** converts Ottoman-era dates between the **Hijri**, **Rumi** and
-fiscal **Mali** calendars and the Gregorian calendar. It is pure Python with no
-dependencies and runs on Python 3.10+.
+**osmanli-tarih** is a small, dependency-free Python research-software prototype
+that converts Ottoman-era **Hijri**, **Rumi** and fiscal **Mali** dates to the
+Gregorian calendar and back. Every result reports the model used, its source,
+candidate dates and warnings.
 
-### Supported calendars
-
-| Calendar | Range | Method |
-|---|---|---|
-| Hijri | from 1 Muharram 1 AH | Arithmetic (tabular) calendar; real documents may differ by ±1-2 days |
-| Rumi | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13 March 1840 - 31 December 1925) | Julian days, year starts in March, 1917 reform |
-| Mali | 1 Mart 1088 - 1255 (1677-1840) | Julian days, Hijri year number, skipped (*sıvış*) years |
-
-### Install
-
-```bash
-pip install osmanli-tarih
-```
-
-Until it is on PyPI: `git clone https://github.com/kcdilber-spec/osmanli-tarih && pip install ./osmanli-tarih`.
-
-### Examples
+| Calendar | Range | Model id | Kind of result |
+|---|---|---|---|
+| Hijri | 1-9666 AH | `hicri-tablo-II-sivil` | Tabular (type II, civil epoch); documents may differ by 1-2 days |
+| Rumi | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13 March 1840 - 31 December 1925) | `rumi-resmi-1840-1925` | Official calendar rule |
+| Mali | 1 Mart 1088 - 1255 (1677-1840) | `mali-akgur-kural` and other profiles | Theoretical model |
 
 ```python
-from datetime import date
 import osmanli_tarih as ot
 
-ot.hicri_to_miladi(1300, "Rebîülevvel", 12)    # date(1883, 1, 21)
-ot.rumi_to_miladi(1332, "Şubat", 15)           # date(1917, 2, 28)
-ot.mali_to_miladi(1200, "Mart", 1)             # date(1786, 3, 12)
-str(ot.miladi_to_rumi(date(1917, 3, 1)))       # "1 Mart 1333"
-ot.olasi_aralik(1293, "Zilhicce", 7)           # possible range for a Hijri date
-ot.metinden_cevir("29/Za/1306", "hicri")       # Ottoman State Archives catalogue format
-ot.tarihleri_bul("fî 12 Rebîülevvel sene 1300")  # find all dates in a text
+s = ot.cevir_sonuc("mali", 1155, "Mart", 1)   # recommended entry point
+s.miladi, s.durum, s.model, s.adaylar, s.uyarilar
+ot.metinden_sonuc("4 Zilhicce 987", "hicri").gosterim
+# "1580-02-01 (öncül Gregoryen) = Jülyen 1580-01-22"
+ot.hicri_to_miladi(1300, "Rebîülevvel", 12)   # single-model function: date(1883, 1, 21)
+ot.tarihleri_bul("fî 12 Rebîülevvel sene 1300")
 ```
 
-Command line: `osmanli-tarih hicri "12 Rebîülevvel 1300"`, `osmanli-tarih rumi "15 Şubat 1332"`,
-`osmanli-tarih miladi 1917-03-01`, `osmanli-tarih toplu catalogue.csv --sutun tarih --takvim hicri`.
+`durum` (status) is one of `kural` (official rule), `aritmetik` (tabular Hijri),
+`model` (pre-1840 Mali, all models agree), `belirsiz` (uncertain: models disagree
+or sources conflict), `profil-disi` (not valid in the chosen model, valid in
+another: see `adaylar`) or `gecersiz` (invalid). Dates are proleptic Gregorian
+before 15 October 1582; the Julian equivalent is in `julyen` and `gosterim`.
 
-Function and month names are Turkish (`hicri` = Hijri, `rumi` = Rumi, `mali` = fiscal,
-`miladi` = Gregorian). Month names accept common spelling variants and numbers.
+**Fiscal (Mali) years.** The skipped (*sıvış*) years before 1840 are disputed.
+Applying A. N. Akgür's rule with the tabular Hijri calendar gives 1121, 1154,
+1188, 1221, 1255. H. Sahillioğlu (1967-68, p. 102) projects 1155, 1189, 1222 and
+1256 from the 33-year cycle without decision documents, and states on p. 83 that
+1255 and 1288 were not actually skipped. The package does not pick a winner: it
+computes all profiles (including a ±2-day sensitivity check) and marks results as
+uncertain where they differ. The `mali-sahillioglu-hibrit` profile is a model
+built by this package, **not a historian-verified chronology**. No external
+reference dates yet exist for the 1677-1840 fiscal period; this needs a
+historian's comparison with Unat's tables, *Takvîmü's-Sinîn* and archival
+documents.
 
-### Validation
+**Similar tools:** the Turkish Historical Society's online conversion guide,
+Till Grallert's XSLT calendar conversion (which also covers Mali and Rumi) and
+the convertdate library. Contributions backed by a printed table or a dated
+document are very welcome (see CONTRIBUTING.md).
 
-Unit tests, a table of dates with published equivalents (`veri/dogrulama.csv`,
-see the table above) and a day-by-day cross-check against
-[convertdate](https://pypi.org/project/convertdate/) for 1700-1950 run on every
-change in GitHub Actions. Rumi and Mali dates in the table match exactly; Hijri
-dates fall within the predicted ±2-day range (two are off by one day, as expected
-for an arithmetic calendar).
-
-### Known uncertainties
-
-- Hijri dates are arithmetic; Ottoman months began with the sighting of the new
-  moon, so real dates may differ by 1-2 days.
-- The skipped Mali years follow A. N. Akgür (*TDV İslâm Ansiklopedisi*): 1121, 1154,
-  1188, 1221, 1255. Halil Sahillioğlu gives 1155, 1189 and 1222 instead of the middle
-  three; this is selectable with the `sivis=` parameter and is not yet resolved
-  against archival documents.
-- Rumi rules have not yet been checked against Faik Reşit Unat's conversion guide.
-
-Corrections backed by a printed table or a dated document are very welcome.
-
-### Citation and license
-
-Please cite this software if you use it in research; see [CITATION.cff](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CITATION.cff).
-License: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
+License: MIT. Please cite the version you used (CITATION.cff); no DOI yet.

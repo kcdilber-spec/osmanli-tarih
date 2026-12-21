@@ -241,13 +241,15 @@ def uyarilar(yil: int, sivis=None, profil=None) -> list[str]:
     sonuclar = {}
     for p in (profil_coz(profil, sivis), *aday_profiller()):
         sonuclar[p.kimlik] = None if yil in p.sivis else _tablo(p.sivis)[0].get(yil)
-    if len(set(sonuclar.values())) > 1:
-        kullanmayan = [k for k, v in sonuclar.items() if v is None]
-        notlar.append(
-            f"{yil} yılının yılbaşı modeller arasında farklı"
-            + (f"; bu yıl numarasını kullanmayan modeller: {', '.join(kullanmayan)}"
-               if kullanmayan else "")
-            + "; belgedeki Hicrî tarih ve haftanın günüyle karşılaştırın")
+    farkli = {v for v in sonuclar.values() if v is not None}
+    kullanmayan = [k for k, v in sonuclar.items() if v is None]
+    if len(farkli) > 1:
+        notlar.append(f"{yil} yılının yılbaşı modeller arasında farklı Jülyen yıla düşüyor")
+    if kullanmayan and farkli:
+        notlar.append(f"{yil} yıl numarası şu modellerde hiç kullanılmaz (sıvış): "
+                      f"{', '.join(kullanmayan)}")
+    if len(farkli) > 1 or (kullanmayan and farkli):
+        notlar.append("Belgedeki Hicrî tarih ya da haftanın günüyle karşılaştırın")
     if yil in GECIS_YILLARI:
         notlar.append(
             "1839-1840 geçişi kaynaklarda tartışmalı: Akgür'e göre 1255 sıvış yılıdır, "
