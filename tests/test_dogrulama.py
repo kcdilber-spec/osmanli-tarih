@@ -22,7 +22,8 @@ class KaynakliTarihler(unittest.TestCase):
         self.assertGreaterEqual(len(satirlar), 10)
         for s in satirlar:
             with self.subTest(olay=s["olay"]):
-                self.assertTrue(s["kaynak"].strip())
+                self.assertTrue(s["eser"].strip() and s["tarih_rejimi"].strip()
+                                and s["kaynak_turu"].strip())
                 yil, ay, gun = int(s["yil"]), s["ay"], int(s["gun"])
                 beklenen = date.fromisoformat(s["beklenen_miladi"])
                 if s["takvim"] == "hicri":

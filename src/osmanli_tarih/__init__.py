@@ -1,16 +1,24 @@
-"""osmanli-tarih: Osmanlı dönemi Hicrî ve Rumî (Malî) tarihlerini Miladî'ye çevirir."""
-from .cevir import (GUN_ADLARI, Tarih, gun_adi, hafta_gunuyle_esle, hicri_to_miladi,
-                    mali_to_miladi, miladi_to_mali,
-                    hicri_to_rumi, metinden_cevir, miladi_to_hicri, miladi_to_rumi,
-                    olasi_aralik, rumi_to_hicri, rumi_to_julyen, rumi_to_miladi)
+"""osmanli-tarih: Osmanlı dönemi Hicrî, Rumî ve Malî tarihlerini Miladî'ye çevirir.
+
+Önerilen giriş noktası ``cevir_sonuc`` / ``metinden_sonuc``: tek tip ``Sonuc``
+döndürür (Miladî tarih, Jülyen karşılık, durum, model kimliği, adaylar,
+uyarılar, kaynak). ``*_to_miladi`` işlevleri tek modelin sonucunu döndürür.
+"""
+from .cevir import (GUN_ADLARI, Tarih, donustur, gun_adi, hafta_gunuyle_esle, hicri_to_miladi,
+                    hicri_to_rumi, mali_to_miladi, metinden_cevir, miladi_to_hicri,
+                    miladi_to_mali, miladi_to_mali_adaylari, miladi_to_rumi, olasi_aralik,
+                    rumi_to_hicri, rumi_to_julyen, rumi_to_miladi)
 from .bul import Bulgu, tarihleri_bul
 from .hatalar import GecersizTarih
+from .sonuc import Aday, Sonuc, cevir_sonuc, metinden_sonuc
 from .tablo import muharrem_tablosu
-from .toplu import csv_cevir
+from .toplu import TopluOzet, csv_cevir
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 __all__ = [
-    "Bulgu", "GUN_ADLARI", "GecersizTarih", "csv_cevir", "muharrem_tablosu", "tarihleri_bul", "Tarih", "gun_adi", "hafta_gunuyle_esle",
-    "hicri_to_miladi", "mali_to_miladi", "miladi_to_mali", "hicri_to_rumi", "metinden_cevir", "miladi_to_hicri",
-    "miladi_to_rumi", "olasi_aralik", "rumi_to_hicri", "rumi_to_julyen", "rumi_to_miladi",
+    "Aday", "Bulgu", "GUN_ADLARI", "GecersizTarih", "Sonuc", "Tarih", "TopluOzet",
+    "cevir_sonuc", "csv_cevir", "donustur", "gun_adi", "hafta_gunuyle_esle", "hicri_to_miladi",
+    "hicri_to_rumi", "mali_to_miladi", "metinden_cevir", "metinden_sonuc", "miladi_to_hicri",
+    "miladi_to_mali", "miladi_to_mali_adaylari", "miladi_to_rumi", "muharrem_tablosu",
+    "olasi_aralik", "rumi_to_hicri", "rumi_to_julyen", "rumi_to_miladi", "tarihleri_bul",
 ]

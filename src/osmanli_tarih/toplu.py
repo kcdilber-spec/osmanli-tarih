@@ -1,22 +1,47 @@
 """CSV dosyasındaki tarih sütununu toplu çevirir.
 
-Girdi dosyasındaki tüm sütunlar korunur; sona ``miladi``, ``gun_adi``,
-``olasi_bas``, ``olasi_son`` (yalnız Hicrî) ve ``hata`` sütunları eklenir.
-Çevrilemeyen satırlar silinmez; ``hata`` sütununa nedeni yazılır.
+Girdi dosyasındaki tüm sütunlar ve değerler korunur; sona sonuç sütunları
+eklenir (``EK_SUTUNLAR``). Eklenen bir sütun adı girdide zaten varsa iş
+reddedilir; ``onek`` (ör. ``"ot_"``) ile eklenen adlara ön ek verilir.
+
+Hiçbir satır silinmez. Başlıktan fazla alanı olan satır çevrilmez; fazla
+alanlar ``hata`` sütununa yazılır ve iş sürer.
+
+``tablo_guvenli=True`` elektronik tablo programları için güvenli çıktı verir:
+``= + - @`` ya da sekme/satır başıyla başlayan hücrelerin başına ``'`` konur,
+böylece formül olarak yorumlanmazlar. Varsayılan ham çıktı veriyi değiştirmez.
 """
 from __future__ import annotations
 
 import csv
-from datetime import timedelta
-from typing import IO
+from typing import IO, NamedTuple
 
-from . import cevir
-from .hatalar import GecersizTarih
+from .sonuc import metinden_sonuc
+
+EK_SUTUNLAR = ("miladi", "julyen", "gun_adi", "olasi_bas", "olasi_son", "durum", "model",
+               "adaylar", "uyari", "hata")
+_FORMUL_BASLARI = ("=", "+", "-", "@", "\t", "\r")
+
+
+class TopluOzet(NamedTuple):
+    cevrilen: int    # durum: kural, aritmetik ya da model
+    belirsiz: int    # durum: belirsiz ya da profil-disi
+    hatali: int      # durum: gecersiz, ya da bozuk satır
+    toplam: int
+
+
+def _guvenli(deger):
+    if isinstance(deger, str) and deger.startswith(_FORMUL_BASLARI):
+        return "'" + deger
+    return deger
 
 
 def csv_cevir(girdi: IO[str], cikti: IO[str], sutun: str, takvim: str,
-              ayirici: str | None = None) -> tuple[int, int]:
-    """Satırları çevirir; (başarılı, hatalı) sayılarını döndürür."""
+              ayirici: str | None = None, *, onek: str = "", tablo_guvenli: bool = False,
+              profil=None) -> TopluOzet:
+    """Satırları çevirir; ``TopluOzet`` döndürür."""
+    if takvim not in ("hicri", "rumi", "mali"):
+        raise ValueError("takvim 'hicri', 'rumi' ya da 'mali' olmalı")
     ornek = girdi.read(4096)
     girdi.seek(0)
     if ayirici is None:
@@ -25,26 +50,47 @@ def csv_cevir(girdi: IO[str], cikti: IO[str], sutun: str, takvim: str,
         except csv.Error:
             ayirici = ","
     okuyucu = csv.DictReader(girdi, delimiter=ayirici)
-    if okuyucu.fieldnames is None or sutun not in okuyucu.fieldnames:
-        raise ValueError(f"'{sutun}' sütunu bulunamadı: {okuyucu.fieldnames}")
-    ekler = ["miladi", "gun_adi", "olasi_bas", "olasi_son", "hata"]
-    yazici = csv.DictWriter(cikti, fieldnames=list(okuyucu.fieldnames) + ekler,
-                            delimiter=ayirici, lineterminator="\n")
-    yazici.writeheader()
-    iyi = kotu = 0
+    alanlar = okuyucu.fieldnames
+    if alanlar is None or sutun not in alanlar:
+        raise ValueError(f"'{sutun}' sütunu bulunamadı: {alanlar}")
+    yinelenen = sorted({a for a in alanlar if alanlar.count(a) > 1})
+    if yinelenen:
+        raise ValueError(f"Girdide yinelenen sütun adı var, veri kaybolabilir: {yinelenen}")
+    ekler = [onek + a for a in EK_SUTUNLAR]
+    cakisan = [a for a in ekler if a in alanlar]
+    if cakisan:
+        raise ValueError(f"Eklenecek sütun adları girdide zaten var: {cakisan}; "
+                         "ön ek verin (ör. onek='ot_' ya da --onek ot_)")
+    yazici = csv.DictWriter(cikti, fieldnames=list(alanlar) + ekler, delimiter=ayirici,
+                            lineterminator="\n")
+    yazici.writerow({a: (_guvenli(a) if tablo_guvenli else a) for a in yazici.fieldnames})
+    cevrilen = belirsiz = hatali = toplam = 0
+    kw = {"profil": profil} if takvim == "mali" else {}
     for satir in okuyucu:
-        deger = (satir.get(sutun) or "").strip()
-        sonuc = dict.fromkeys(ekler, "")
-        try:
-            t = cevir.metinden_cevir(deger, takvim)
-            sonuc.update(miladi=t.isoformat(), gun_adi=cevir.gun_adi(t))
-            if takvim == "hicri":
-                sonuc.update(olasi_bas=(t - timedelta(days=2)).isoformat(),
-                             olasi_son=(t + timedelta(days=2)).isoformat())
-            iyi += 1
-        except (GecersizTarih, ValueError) as h:
-            sonuc["hata"] = str(h)
-            kotu += 1
-        yazici.writerow({**satir, **sonuc})
-    return iyi, kotu
+        toplam += 1
+        fazla = satir.pop(None, None)
+        if fazla is not None:
+            ek = dict.fromkeys(EK_SUTUNLAR, "")
+            ek["durum"] = "gecersiz"
+            ek["hata"] = (f"Satırda başlıktan {len(fazla)} fazla alan var; çevrilmedi. "
+                          f"Fazla alanlar: {' | '.join(fazla)}")
+            hatali += 1
+        else:
+            deger = (satir.get(sutun) or "").strip()
+            s = metinden_sonuc(deger, takvim, **kw)
+            ek = s.sozluk()
+            if s.durum == "gecersiz":
+                hatali += 1
+            elif s.durum in ("belirsiz", "profil-disi"):
+                belirsiz += 1
+            else:
+                cevrilen += 1
+        cikis = {k: ("" if v is None else v) for k, v in satir.items()}
+        cikis.update({onek + k: v for k, v in ek.items()})
+        if tablo_guvenli:
+            cikis = {k: _guvenli(v) for k, v in cikis.items()}
+        yazici.writerow(cikis)
+    return TopluOzet(cevrilen, belirsiz, hatali, toplam)
 
+
+__all__ = ["EK_SUTUNLAR", "TopluOzet", "csv_cevir"]

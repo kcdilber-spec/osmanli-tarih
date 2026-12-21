@@ -82,8 +82,12 @@ class MaliTakvim(unittest.TestCase):
         with redirect_stdout(f):
             self.assertEqual(main(["mali", "1 Mart 1155"]), 0)
         self.assertIn("Uyarı", f.getvalue())
-        with redirect_stdout(io.StringIO()):
-            self.assertEqual(main(["mali", "1 Mart 1154"]), 2)
+        # 0.5.0: 1154 reddedilmez; varsayılan modelde yok, başka modelde aday var
+        f = io.StringIO()
+        with redirect_stdout(f):
+            self.assertEqual(main(["mali", "1 Mart 1154"]), 0)
+        self.assertIn("profil-disi", f.getvalue())
+        self.assertIn("1742-03-12", f.getvalue())
 
 
 if __name__ == "__main__":

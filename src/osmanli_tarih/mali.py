@@ -1,65 +1,167 @@
-"""Malî takvim, 1677-1925.
+"""Malî takvim, 1677-1925: kuramsal profil ve modeller.
 
 1256 (1840) ve sonrası için Malî takvim Rumî takvimle aynıdır; bu yıllar
-``rumi`` modülüne bırakılır. Bu modül 1088-1255 Malî yıllarını ekler.
+``rumi`` modülüne bırakılır. Bu modül 1088-1255 Malî yıllarını **model olarak**
+hesaplar. Sonuçlar belgeyle doğrulanmış bir kronoloji değildir.
 
-Kurallar ve kaynakları:
+Kaynaklarda bulunanlar:
 - Yılbaşı Jülyen 1 Mart'tır; aylar ve günler Jülyen takvimidir
-  (A. Necati Akgür, "Takvim", TDV İslâm Ansiklopedisi).
+  (A. Necati Akgür, "Takvim", TDV İslâm Ansiklopedisi, c. 39, ss. 487-490).
 - Başlangıç: 4 Safer 1088 (8 Nisan 1677) tarihli ferman (Akgür). Paket ilk
-  Malî yıl olarak 1 Mart 1088 = Jülyen 1 Mart 1677'yi kabul eder.
+  Malî yıl olarak 1 Mart 1088 = Jülyen 1 Mart 1677'yi kabul eder; bu bir
+  varsayımdır, fermanın tarihi değildir.
 - Yıl numarası: yılbaşının (1 Mart) içinde bulunduğu Hicrî yılın numarası
-  (Akgür). Hicrî yıl Jülyen yıldan ~11 gün kısa olduğundan yaklaşık 33 yılda
-  bir Hicrî yıl numarası hiç yılbaşına denk gelmez ve atlanır: sıvış yılı.
-- 1872'de kural bozuldu: 1 Mart 1288 = 3 Muharrem 1289 (Akgür). O tarihten
-  sonra yıl numarası Jülyen yıl - 584 olarak sabit kaldı; bu da Rumî takvimdir.
+  (Akgür). Bu kurala göre yaklaşık 33 yılda bir Hicrî yıl numarası hiç
+  yılbaşına denk gelmez ve atlanır: sıvış yılı.
+- 1 Mart 1256 = 9 Muharrem 1256 = 13 Mart 1840 (Akgür; Özsaray 2019).
+- 1872'de kural bozuldu: 1 Mart 1288 = 3 Muharrem 1289 (Akgür). Sonrası Rumî.
 
-Belirsizlik: Bu kurala göre atlanan yıllar 1121, 1154, 1188, 1221 ve 1255'tir;
-1255 Akgür'le örtüşür. Halil Sahillioğlu ("Sıvış Yılı Buhranları") listesinde
-ise 1121, 1155, 1189, 1222, 1256 yer alır. İki liste yalnızca 1742, 1775 ve 1807
-yılbaşlarında ayrışır. Fark, aritmetik Hicrî takvimin ±1-2 günlük sapmasından,
-atlamanın fermanla bir yıl sonra uygulanmasından ya da etiketleme farkından
-kaynaklanabilir; belgelerle doğrulanmamıştır. Bu nedenle sıvış listesi
-``sivis`` parametresiyle değiştirilebilir ve atlamaya yakın yıllar ``uyari``
-ile işaretlenir.
+Kaynaklar arasındaki gerilim (çözülmedi):
+- Kural, tablo Hicrî takvimiyle uygulanınca 1121, 1154, 1188, 1221 ve 1255
+  sıvış yılı çıkar (``mali-akgur-kural``). Akgür 1255'i sıvış yılı olarak anar.
+- Halil Sahillioğlu ("Sıvış Yılı Buhranları", 1967-68) s. 102'de 33 yıllık
+  döngüden 1155 (1742), 1189 (1775), 1222 (1807) ve 1256 (1840) yıllarını
+  verir; bunlar için düşme kararı belgesi göstermez. Aynı makalenin s. 83'ünde
+  1255 ve 1288'in fiilen düşülmediği yazılıdır; makalede aktarılan 1152 (1740)
+  tarihli bir belge ise 1154'te tedahül beklendiğini söyler.
+- Osmanlı ay başları gözleme dayandığı için tablo takvimiyle 1-2 gün fark
+  olabilir. 1 Mart'ın 1 Muharrem'e 2 günden yakın düştüğü yıllarda (1709,
+  1774, 1807) kuralın sonucu bu farka duyarlıdır.
+
+Bu yüzden modül tek bir "doğru" liste seçmez: her profil bir kimlik, kaynak
+ve açıklama taşır; ``adaylar`` bütün modellerin sonucunu birlikte verir.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from functools import lru_cache
 
 from . import rumi
 from ._jdn import jdn_to_julian, julian_month_length, julian_to_jdn
 from .hatalar import GecersizTarih
-from .hicri import jdn_to_hicri
+from .hicri import jdn_to_hicri, tamsayi
 
 AY_ADLARI = rumi.AY_ADLARI
 ILK_YIL = 1088
 ILK_JULYEN_YIL = 1677
 RUMI_BASLANGIC = 1256          # 1 Mart 1256 = Jülyen 1 Mart 1840
 SON_JULYEN_YIL = 1839          # Malî 1255 öncesinin son yılbaşı yılı
+GECIS_YILLARI = (1254, 1255)   # 1839-1840 geçişi kaynaklarda tartışmalı
+GOZLEM_KAYMALARI = (-2, -1, 1, 2)
 
 
-@lru_cache(maxsize=None)
-def kurala_gore_sivis() -> tuple[int, ...]:
-    """Akgür'ün kuralından hesaplanan sıvış yılları (1677-1840)."""
+@lru_cache(maxsize=8)
+def kurala_gore_sivis(kayma: int = 0) -> tuple[int, ...]:
+    """Akgür'ün kuralından hesaplanan sıvış yılları (1677-1840).
+
+    ``kayma``: 1 Mart'ın Hicrî tarihi, tablo takviminde ``kayma`` gün sonraki
+    günün tarihi gibi okunur; yani +k, ay başlarının tablodan k gün **erken**,
+    -k ise k gün **geç** olduğu varsayımıdır. 0 tablo takvimidir.
+    """
     atlanan, onceki = [], None
     for jyil in range(ILK_JULYEN_YIL, SON_JULYEN_YIL + 2):
-        yil = jdn_to_hicri(julian_to_jdn(jyil, 3, 1))[0]
+        yil = jdn_to_hicri(julian_to_jdn(jyil, 3, 1) + kayma)[0]
         if onceki is not None:
             atlanan.extend(range(onceki + 1, yil))
         onceki = yil
     return tuple(atlanan)
 
 
-# Sahillioğlu'nun listesi (1256/1840 dahil). 1840 öncesindeki dört yıl
-# sivis=SAHILLIOGLU_SIVIS[:-1] ile kullanılabilir; 1256 yerine 1255 atlanır,
-# çünkü 1 Mart 1256 = 13 Mart 1840 kesindir. İki liste yalnızca 1742, 1775 ve
-# 1807 yılbaşlarında ayrışır: o yıla kuralla bir numara, Sahillioğlu'yla bir
-# önceki numara düşer.
+# Sahillioğlu'nun s. 102'deki listesi, kaynakta yazıldığı gibi (1256/1840 dahil).
 SAHILLIOGLU_SIVIS = (1121, 1155, 1189, 1222, 1256)
 
 
-@lru_cache(maxsize=None)
+@dataclass(frozen=True)
+class MaliProfil:
+    kimlik: str
+    ad: str
+    sivis: tuple[int, ...]
+    tur: str           # "kuramsal" ya da "model"
+    kaynak: str
+    aciklama: str
+
+
+AKGUR_KURAL = MaliProfil(
+    "mali-akgur-kural", "Akgür'ün kuralı, tablo Hicrî takvimiyle",
+    kurala_gore_sivis(), "kuramsal",
+    "A. N. Akgür, \"Takvim\", TDV İslâm Ansiklopedisi 39, ss. 487-490",
+    "Malî yıl numarası, 1 Mart'ın düştüğü Hicrî yıldır; Hicrî tarih tablo "
+    "takvimiyle (hicri-tablo-II-sivil) hesaplanır. Kuramsal sonuçtur; tarihî "
+    "uygulamanın fiilî yıl etiketleri belgeyle doğrulanmadı.")
+
+SAHILLIOGLU_HIBRIT = MaliProfil(
+    "mali-sahillioglu-hibrit", "Sahillioğlu'nun 1742/1775/1807 yıllarıyla hibrit model",
+    (1121, 1155, 1189, 1222, 1255), "model",
+    "H. Sahillioğlu, \"Sıvış Yılı Buhranları\", İÜ İktisat Fakültesi Mecmuası 27 "
+    "(1967-68), s. 102 (liste) ve s. 83",
+    "Paketin kurduğu bir modeldir, tarihçi tarafından doğrulanmış kronoloji değildir. "
+    "1121, 1155, 1189, 1222 Sahillioğlu'nun s. 102'deki listesinden alınır; onun "
+    "1256'sı yerine 1255 düşürülür, çünkü 1 Mart 1256 = 13 Mart 1840 sabittir. "
+    "Sahillioğlu s. 83'te 1255'in fiilen düşülmediğini yazar; bu gerilim çözülmedi.")
+
+PROFILLER = {p.kimlik: p for p in (AKGUR_KURAL, SAHILLIOGLU_HIBRIT)}
+VARSAYILAN_PROFIL = AKGUR_KURAL.kimlik
+
+
+def _gozlem_profili(kayma: int) -> MaliProfil:
+    yon = "erken" if kayma > 0 else "gec"
+    yon_metni = "erken" if kayma > 0 else "geç"
+    return MaliProfil(
+        f"mali-akgur-kural/ay-basi-{yon}-{abs(kayma)}g",
+        f"Akgür'ün kuralı, Hicrî ay başları tablodan {abs(kayma)} gün {yon_metni}",
+        kurala_gore_sivis(kayma), "model", AKGUR_KURAL.kaynak,
+        f"Gözleme dayalı Hicrî ay başlarının tablo takviminden {abs(kayma)} gün {yon_metni} "
+        "olduğu varsayımıyla kuralın sonucu (duyarlılık denetimi).")
+
+
+@lru_cache(maxsize=1)
+def aday_profiller() -> tuple[MaliProfil, ...]:
+    """Belirsizlik denetiminde birlikte hesaplanan profiller (yinelenen liste yok)."""
+    sonuc, gorulen = [], set()
+    for p in (AKGUR_KURAL, SAHILLIOGLU_HIBRIT, *map(_gozlem_profili, GOZLEM_KAYMALARI)):
+        if p.sivis not in gorulen:
+            gorulen.add(p.sivis)
+            sonuc.append(p)
+    return tuple(sonuc)
+
+
+def profil_coz(profil=None, sivis=None) -> MaliProfil:
+    """Kimlik, ``MaliProfil`` ya da özel sıvış listesinden profili döndürür."""
+    if sivis is not None:
+        if profil is not None:
+            raise ValueError("profil ve sivis birlikte verilemez")
+        liste = _liste_dogrula(sivis)
+        return MaliProfil("mali-ozel", "Kullanıcının sıvış listesi", liste, "model",
+                          "kullanıcı", "Kullanıcının verdiği sıvış listesi.")
+    if profil is None:
+        return AKGUR_KURAL
+    if isinstance(profil, MaliProfil):
+        _liste_dogrula(profil.sivis)
+        return profil
+    try:
+        return PROFILLER[profil]
+    except (KeyError, TypeError):
+        raise ValueError(f"Bilinmeyen Malî profil: {profil!r}; "
+                         f"seçenekler: {', '.join(PROFILLER)}") from None
+
+
+def _liste_dogrula(sivis) -> tuple[int, ...]:
+    liste = tuple(sivis)
+    for s in liste:
+        if isinstance(s, bool) or not isinstance(s, int):
+            raise ValueError(f"Sıvış yılı tamsayı olmalı: {s!r}")
+    if len(set(liste)) != len(liste):
+        raise ValueError(f"Sıvış listesinde yinelenen yıl var: {liste}")
+    disarda = [s for s in liste if not ILK_YIL < s < RUMI_BASLANGIC]
+    if disarda:
+        raise ValueError(f"Sıvış yılları {ILK_YIL + 1}-{RUMI_BASLANGIC - 1} arasında olmalı "
+                         f"(1256 ve sonrası resmî Rumî takvimdir): {disarda}")
+    liste = tuple(sorted(liste))
+    _tablo(liste)   # 1840 bağlantısını denetler
+    return liste
+
+
+@lru_cache(maxsize=32)
 def _tablo(sivis: tuple[int, ...]) -> tuple[dict[int, int], dict[int, int]]:
     """Malî yıl -> yılbaşının Jülyen yılı ve tersi."""
     yildan, julyenden = {}, {}
@@ -76,19 +178,22 @@ def _tablo(sivis: tuple[int, ...]) -> tuple[dict[int, int], dict[int, int]]:
     return yildan, julyenden
 
 
-def _sivis(sivis) -> tuple[int, ...]:
-    return kurala_gore_sivis() if sivis is None else tuple(sorted(sivis))
+def mali_to_jdn(yil: int, ay: int, gun: int, sivis=None, profil=None) -> int:
+    """Seçilen tek profile göre Malî tarihi JDN'e çevirir.
 
-
-def mali_to_jdn(yil: int, ay: int, gun: int, sivis=None) -> int:
+    Profil bu yıl numarasını kullanmıyorsa ``GecersizTarih`` fırlatır. Bütün
+    modelleri birlikte görmek için ``cevir_sonuc("mali", ...)`` kullanın.
+    """
+    yil, ay, gun = tamsayi(yil, "Yıl"), tamsayi(ay, "Ay"), tamsayi(gun, "Gün")
     if yil >= RUMI_BASLANGIC:
         return rumi.rumi_to_jdn(yil, ay, gun)
-    liste = _sivis(sivis)
+    p = profil_coz(profil, sivis)
     if yil < ILK_YIL:
         raise GecersizTarih(f"Malî takvim {ILK_YIL} (1677) yılında başlar: {yil}")
-    if yil in liste:
-        raise GecersizTarih(f"{yil} bir sıvış yılıdır; Malî takvimde bu yıl numarası kullanılmadı")
-    yildan, _ = _tablo(liste)
+    if yil in p.sivis:
+        raise GecersizTarih(f"{yil}, {p.kimlik} profilinde sıvış yılıdır; "
+                            "bu profilde bu yıl numarası kullanılmaz")
+    yildan, _ = _tablo(p.sivis)
     if yil not in yildan:
         raise GecersizTarih(f"{yil} Malî yılı bu sıvış listesiyle desteklenen aralıkta değil")
     if not 1 <= ay <= 12:
@@ -100,25 +205,57 @@ def mali_to_jdn(yil: int, ay: int, gun: int, sivis=None) -> int:
     return julian_to_jdn(jyil, ay, gun)
 
 
-def jdn_to_mali(jdn: int, sivis=None) -> tuple[int, int, int]:
+def jdn_to_mali(jdn: int, sivis=None, profil=None) -> tuple[int, int, int]:
     if jdn >= julian_to_jdn(1840, 3, 1):
         return rumi.jdn_to_rumi(jdn)
     if jdn < julian_to_jdn(ILK_JULYEN_YIL, 3, 1):
-        raise GecersizTarih("Malî takvim Jülyen 1 Mart 1677'de başlar")
+        raise GecersizTarih("Malî takvim (paketin varsayımıyla) Jülyen 1 Mart 1677'de başlar")
     jyil, ay, gun = jdn_to_julian(jdn)
     bas = jyil if ay >= 3 else jyil - 1
-    _, julyenden = _tablo(_sivis(sivis))
+    _, julyenden = _tablo(profil_coz(profil, sivis).sivis)
     return julyenden[bas], ay, gun
 
 
-def uyari(yil: int, sivis=None) -> str | None:
-    """Yıl bir sıvışa komşuysa ya da kaynaklar ayrışıyorsa açıklama döndürür."""
-    if yil >= RUMI_BASLANGIC:
-        return None
-    liste = _sivis(sivis)
-    farkli = set(liste) ^ set(s for s in SAHILLIOGLU_SIVIS if s < RUMI_BASLANGIC)
-    yakin = [s for s in set(liste) | farkli if abs(yil - s) <= 1]
-    if yakin:
-        return (f"{yil} yılı bir sıvış yılına komşu ({', '.join(map(str, sorted(yakin)))}); "
-                "kaynaklar sıvış yılı konusunda ayrışıyor, belgedeki Hicrî tarihle karşılaştırın")
-    return None
+def adaylar(yil: int, ay: int, gun: int) -> list[tuple[MaliProfil, int | None, str | None]]:
+    """Her aday profil için (profil, JDN ya da None, hata) üçlüsü."""
+    sonuc = []
+    for p in aday_profiller():
+        try:
+            sonuc.append((p, mali_to_jdn(yil, ay, gun, profil=p), None))
+        except GecersizTarih as h:
+            sonuc.append((p, None, str(h)))
+    return sonuc
+
+
+def ters_adaylar(jdn: int) -> list[tuple[MaliProfil, tuple[int, int, int]]]:
+    """Bir günün bütün aday profillerdeki Malî karşılıkları."""
+    return [(p, jdn_to_mali(jdn, profil=p)) for p in aday_profiller()]
+
+
+def uyarilar(yil: int, sivis=None, profil=None) -> list[str]:
+    """Yıl için kaynak belirsizliği açıklamaları (boş liste: belirsizlik görülmedi)."""
+    yil = tamsayi(yil, "Yıl")
+    if yil >= RUMI_BASLANGIC or yil < ILK_YIL:
+        return []
+    notlar = []
+    sonuclar = {}
+    for p in (profil_coz(profil, sivis), *aday_profiller()):
+        sonuclar[p.kimlik] = None if yil in p.sivis else _tablo(p.sivis)[0].get(yil)
+    if len(set(sonuclar.values())) > 1:
+        kullanmayan = [k for k, v in sonuclar.items() if v is None]
+        notlar.append(
+            f"{yil} yılının yılbaşı modeller arasında farklı"
+            + (f"; bu yıl numarasını kullanmayan modeller: {', '.join(kullanmayan)}"
+               if kullanmayan else "")
+            + "; belgedeki Hicrî tarih ve haftanın günüyle karşılaştırın")
+    if yil in GECIS_YILLARI:
+        notlar.append(
+            "1839-1840 geçişi kaynaklarda tartışmalı: Akgür'e göre 1255 sıvış yılıdır, "
+            "Sahillioğlu (s. 83) 1255'in fiilen düşülmediğini yazar; birincil belgeyle "
+            "doğrulanmadı")
+    return notlar
+
+
+def uyari(yil: int, sivis=None, profil=None) -> str | None:
+    """``uyarilar`` sonucunu tek metin olarak döndürür; yoksa ``None``."""
+    return "; ".join(uyarilar(yil, sivis, profil)) or None

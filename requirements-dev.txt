@@ -1,0 +1,3 @@
+# Yalnız geliştirme ve çapraz denetim için; paketin çalışma bağımlılığı yoktur.
+convertdate==2.4.0
+pymeeus==0.5.12

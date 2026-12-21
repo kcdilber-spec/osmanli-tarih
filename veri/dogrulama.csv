@@ -1,14 +1,20 @@
-olay,takvim,yil,ay,gun,beklenen_miladi,kaynak
-Takvîm-i Vekāyi ilk sayısı,hicri,1247,Cemâziyelevvel,25,1831-11-01,"TDV İslâm Ansiklopedisi, ""Takvîm-i Vekāyi"""
-Rumî takvimin başlangıcı (1 Mart 1256),rumi,1256,Mart,1,1840-03-13,"Özsaray (2019), Hazine-i Evrak I; Wikipedia, ""Rumi calendar"""
-Rumî takvimin başlangıcı (9 Muharrem 1256),hicri,1256,Muharrem,9,1840-03-13,"Özsaray (2019), Hazine-i Evrak I"
-1288 sıvışı (1 Mart 1288),mali,1288,Mart,1,1872-03-13,"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi (1 Mart 1288 = 3 Muharrem 1289)"
-1288 sıvışı (3 Muharrem 1289),hicri,1289,Muharrem,3,1872-03-13,"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi"
-Kānûn-ı Esâsî'nin ilanı (Rumî),rumi,1292,Kânûn-ı Evvel,11,1876-12-23,"""The Ottoman Constitution, Promulgated the 7th Zilbridje, 1293 (11/23 December, 1876)"", American Journal of International Law 2 (S4), 1908, s. 367-387, doi:10.2307/2212668"
-Kānûn-ı Esâsî'nin ilanı (Hicrî),hicri,1293,Zilhicce,7,1876-12-23,"American Journal of International Law 2 (S4), 1908, doi:10.2307/2212668"
-Gazete künyesi (Rumî),rumi,1327,Nisan,7,1911-04-20,"Wikipedia, ""Rumi calendar"": 1911 tarihli gazete künyesi görseli (7 Nisan 1327 / Jülyen 7 Nisan 1911 / 20 Nisan 1911)"
-Gazete künyesi (Hicrî),hicri,1329,Rebîülâhir,21,1911-04-20,"Wikipedia, ""Rumi calendar"": aynı künye (21 Rebîülâhir 1329)"
-1917 düzeltmesinden önceki son gün,rumi,1332,Şubat,15,1917-02-28,"Wikipedia, ""Rumi calendar"" (1917 tarih kanunu)"
-1917 düzeltmesinden sonraki ilk gün,rumi,1333,Mart,1,1917-03-01,"Wikipedia, ""Rumi calendar"" (1917 tarih kanunu)"
-1334 yılının ilk günü,rumi,1334,Kânûn-ı Sânî,1,1918-01-01,"Wikipedia, ""Rumi calendar"""
-364 sayılı Kanun (Cumhuriyetin ilanı),rumi,1339,Teşrîn-i Evvel,29,1923-10-29,"Wikipedia, ""Proclamation of the Republic of Turkey"" (Law No. 364, dated 29 October 1339)"
+olay,takvim,yil,ay,gun,beklenen_miladi,tarih_rejimi,eser,sayfa,belge_no,url_doi,transkripsiyon,kaynak_turu,not
+4 Safer 1088 tarihli Malî takvim fermanı,hicri,1088,Safer,4,1677-04-08,gregoryen (kaynakta belirtilmemiş),"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi c. 39",487-490,,https://islamansiklopedisi.org.tr/takvim,4 Safer 1088 (8 Nisan 1677),ikincil,Fermanın aslı görülmedi.
+Takvîm-i Vekāyi ilk sayısı,hicri,1247,Cemâziyelevvel,25,1831-11-01,gregoryen,"TDV İslâm Ansiklopedisi, ""Takvîm-i Vekāyi""",,,https://islamansiklopedisi.org.tr/takvim-i-vekayi,25 Cemâziyelevvel 1247,ikincil,
+Rumî takvimin başlangıcı (1 Mart 1256),rumi,1256,Mart,1,1840-03-13,gregoryen (Jülyen 1 Mart 1840),"M. Özsaray, ""Osmanlı belgelerinde kullanılan tarih türleri"", Hazine-i Evrak 1(1), 2019",32,,,1 Mart 1256,ikincil,Akgür de 1 Mart 1256 = 9 Muharrem 1256 verir.
+Rumî takvimin başlangıcı (9 Muharrem 1256),hicri,1256,Muharrem,9,1840-03-13,gregoryen,"M. Özsaray, ""Osmanlı belgelerinde kullanılan tarih türleri"", Hazine-i Evrak 1(1), 2019",32,,,9 Muharrem 1256,ikincil,
+1 Mart 1257 = 19 Muharrem 1257,hicri,1257,Muharrem,19,1841-03-13,gregoryen,"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi c. 39",487-490,,https://islamansiklopedisi.org.tr/takvim,1257 yılı 1 Mart'ı 19 Muharrem,ikincil,"Beklenen Miladî, 1 Mart 1257 Rumî kuralından."
+1 Mart 1258 = 30 Muharrem 1258,hicri,1258,Muharrem,30,1842-03-13,gregoryen,"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi c. 39",487-490,,https://islamansiklopedisi.org.tr/takvim,1258 yılı 1 Mart'ı 30 Muharrem,ikincil,"Beklenen Miladî, 1 Mart 1258 Rumî kuralından."
+1288 sıvışı (1 Mart 1288),mali,1288,Mart,1,1872-03-13,gregoryen (Jülyen 1 Mart 1872),"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi c. 39",487-490,,https://islamansiklopedisi.org.tr/takvim,1 Mart 1288 = 3 Muharrem 1289,ikincil,1256 sonrası Malî = Rumî; bu satır 1840 öncesi Malî modelini sınamaz.
+1288 sıvışı (3 Muharrem 1289),hicri,1289,Muharrem,3,1872-03-13,gregoryen,"A. N. Akgür, ""Takvim"", TDV İslâm Ansiklopedisi c. 39",487-490,,https://islamansiklopedisi.org.tr/takvim,3 Muharrem 1289,ikincil,
+Kānûn-ı Esâsî'nin ilanı (Rumî),rumi,1292,Kânûn-ı Evvel,11,1876-12-23,gregoryen (Jülyen 11 Aralık 1876),"""The Ottoman Constitution, Promulgated the 7th Zilbridje, 1293 (11/23 December, 1876)"", American Journal of International Law 2 (S4), 1908",367-387,,doi:10.2307/2212668,11/23 December 1876,birincil (çeviri),
+Kānûn-ı Esâsî'nin ilanı (Hicrî),hicri,1293,Zilhicce,7,1876-12-23,gregoryen,"""The Ottoman Constitution, Promulgated the 7th Zilbridje, 1293 (11/23 December, 1876)"", American Journal of International Law 2 (S4), 1908",367-387,,doi:10.2307/2212668,7th Zilhidje 1293,birincil (çeviri),
+Gazete künyesi (Rumî),rumi,1327,Nisan,7,1911-04-20,gregoryen (Jülyen 7 Nisan 1911),"Wikipedia, ""Rumi calendar""",,,https://en.wikipedia.org/wiki/Rumi_calendar,7 Nisan 1327,ikincil (görsel),Künye görselinden; gazete adı ve sayısı kaynakta açık değil.
+Gazete künyesi (Hicrî),hicri,1329,Rebîülâhir,21,1911-04-20,gregoryen,"Wikipedia, ""Rumi calendar""",,,https://en.wikipedia.org/wiki/Rumi_calendar,21 Rebîülâhir 1329,ikincil (görsel),
+1917 düzeltmesinden önceki son gün,rumi,1332,Şubat,15,1917-02-28,gregoryen,"Wikipedia, ""Rumi calendar""",,,https://en.wikipedia.org/wiki/Rumi_calendar,15 Şubat 1332,ikincil,"Temelkuran (1971), Belgelerle Türk Tarihi Dergisi 51, s. 29, Belge 3 ile karşılaştırılmalı."
+1917 düzeltmesinden sonraki ilk gün,rumi,1333,Mart,1,1917-03-01,gregoryen,"Wikipedia, ""Rumi calendar""",,,https://en.wikipedia.org/wiki/Rumi_calendar,1 Mart 1333,ikincil,Aynı.
+1334 yılının ilk günü,rumi,1334,Kânûn-ı Sânî,1,1918-01-01,gregoryen,"Wikipedia, ""Rumi calendar""",,,https://en.wikipedia.org/wiki/Rumi_calendar,1 Kânûn-ı Sânî 1334,ikincil,24 Kânûn-ı Evvel 1333 tarihli tamimin aslı görülmedi.
+364 sayılı Kanun (Cumhuriyetin ilanı),rumi,1339,Teşrîn-i Evvel,29,1923-10-29,gregoryen,"Wikipedia, ""Proclamation of the Republic of Turkey""",,Kanun No. 364,https://en.wikipedia.org/wiki/Proclamation_of_the_Republic_of_Turkey,29 Teşrîn-i Evvel 1339,ikincil,
+698 sayılı Kanun'un kabulü (Rumî),rumi,1341,Kânûn-ı Evvel,26,1925-12-26,gregoryen,Takvimde Tarih Mebdeinin Tebdili Hakkında Kanun,,Kanun No. 698; Resmî Ceride 260 (2.1.1926),https://www5.tbmm.gov.tr/tutanaklar/KANUNLAR_KARARLAR/kanuntbmmc004/kanuntbmmc004/kanuntbmmc00400698.pdf,26 Kânunuevvel 1341,birincil,Kanun metninde kabul tarihi.
+698 sayılı Kanun'un kabulü (Hicrî),hicri,1344,Cemâziyelâhir,9,1925-12-26,gregoryen,Takvimde Tarih Mebdeinin Tebdili Hakkında Kanun,,Kanun No. 698; Resmî Ceride 260 (2.1.1926),https://www5.tbmm.gov.tr/tutanaklar/KANUNLAR_KARARLAR/kanuntbmmc004/kanuntbmmc004/kanuntbmmc00400698.pdf,9 Cemaziyelâhir 1344,birincil,Kanun metninde kabul tarihi.
+"698 sayılı Kanun, madde 2: Rumî takvimin son günü",rumi,1341,Kânûn-ı Evvel,31,1925-12-31,gregoryen,Takvimde Tarih Mebdeinin Tebdili Hakkında Kanun,,Kanun No. 698; Resmî Ceride 260 (2.1.1926),https://www5.tbmm.gov.tr/tutanaklar/KANUNLAR_KARARLAR/kanuntbmmc004/kanuntbmmc004/kanuntbmmc00400698.pdf,31 Kânunuevvel 1341,birincil,Madde 2: bu günü takip eden gün 1 Kânunusani 1926.

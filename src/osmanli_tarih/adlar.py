@@ -54,8 +54,10 @@ def rumi_ay(ad: str | int) -> int:
 
 
 def _bul(ad: str | int, tablo: dict[str, int], takvim: str) -> int:
-    if isinstance(ad, int):
+    if isinstance(ad, int) and not isinstance(ad, bool):
         return ad
+    if not isinstance(ad, str):
+        raise GecersizTarih(f"{takvim} ay adı ya da numarası olmalı: {ad!r}")
     if ad.strip().isdigit():
         return int(ad)
     no = tablo.get(_anahtar(ad))

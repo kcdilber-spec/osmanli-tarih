@@ -45,7 +45,8 @@ class OT01_MaliProfilVeBelirsizlik(unittest.TestCase):
         self.assertEqual(s.miladi, date(1742, 3, 12))
         self.assertEqual(s.durum, "belirsiz")
         self.assertEqual(s.model, "mali-akgur-kural")
-        self.assertIn(date(1743, 3, 12), [a.miladi for a in s.adaylar])
+        # hibrit modelde 1155 sıvış yılıdır: aynı gün o modelde 1154 diye etiketlenir
+        self.assertTrue(any("mali-sahillioglu-hibrit" in u for u in s.uyarilar), s.uyarilar)
 
     def test_1839_1840_gecisi_isaretli(self):
         s = ot.cevir_sonuc("mali", 1254, "Haziran", 1)
@@ -141,7 +142,7 @@ class OT04_TekSonucSemasi(unittest.TestCase):
         self.assertIn("durum", satirlar[0])
         self.assertIn("model", satirlar[0])
         self.assertIn("belirsiz", satirlar[1])
-        self.assertIn("1743-03-12", satirlar[1])
+        self.assertIn("mali-sahillioglu-hibrit", satirlar[1])
         self.assertEqual((ozet.cevrilen, ozet.belirsiz, ozet.hatali), (1, 1, 0))
 
     def test_hicri_aritmetik_durumu(self):

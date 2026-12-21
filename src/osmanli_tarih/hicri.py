@@ -4,8 +4,12 @@ Osmanlı belgelerindeki Hicrî tarihler ayın gözlemine dayanır. Aritmetik
 takvim bu gözlemi bilemez; sonuç gerçek tarihten 1-2 gün sapabilir. Bu
 yüzden ``olasi_aralik`` ve ``hafta_gunuyle_esle`` yardımcıları verilir.
 
-Yöntem: 30 yıllık döngüde 2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29. yıllar
-artık yıldır (355 gün); başlangıç (1 Muharrem 1) Jülyen 16 Temmuz 622'dir.
+Yöntem (model kimliği ``hicri-tablo-II-sivil``): 30 yıllık döngüde 2, 5, 7,
+10, 13, 16, 18, 21, 24, 26, 29. yıllar artık yıldır (355 gün); başlangıç
+(1 Muharrem 1) Jülyen 16 Temmuz 622 Cuma'dır. Van Gent'in sınıflandırmasında bu
+"Tip II, sivil (Cuma) başlangıç" tablo takvimidir. Tip I ya da Perşembe
+başlangıçlı varyantlar başka sonuç verir; tablo takvimi gözleme dayalı tarihî
+ay başlarının yerine geçmez.
 """
 from __future__ import annotations
 
@@ -13,6 +17,8 @@ from ._jdn import gregorian_to_jdn
 from .hatalar import GecersizTarih
 
 HICRI_EPOCH_JDN = 1948440  # 1 Muharrem 1 = Jülyen 16 Temmuz 622 (Cuma)
+MODEL = "hicri-tablo-II-sivil"
+SON_YIL = 9666             # Python ``date`` üst sınırına (9999) sığan son Hicrî yıl
 
 AY_ADLARI = (
     "Muharrem", "Safer", "Rebîülevvel", "Rebîülâhir", "Cemâziyelevvel",
@@ -30,9 +36,17 @@ def ay_uzunlugu(yil: int, ay: int) -> int:
     return 30 if ay % 2 == 1 else 29
 
 
+def tamsayi(deger, ad: str) -> int:
+    """bool ve kesirli değerleri reddeder; ``GecersizTarih`` fırlatır."""
+    if isinstance(deger, bool) or not isinstance(deger, int):
+        raise GecersizTarih(f"{ad} tamsayı olmalı: {deger!r}")
+    return deger
+
+
 def dogrula(yil: int, ay: int, gun: int) -> None:
-    if yil < 1:
-        raise GecersizTarih(f"Hicrî yıl 1 veya daha büyük olmalı: {yil}")
+    yil, ay, gun = tamsayi(yil, "Yıl"), tamsayi(ay, "Ay"), tamsayi(gun, "Gün")
+    if not 1 <= yil <= SON_YIL:
+        raise GecersizTarih(f"Hicrî yıl 1-{SON_YIL} arasında olmalı: {yil}")
     if not 1 <= ay <= 12:
         raise GecersizTarih(f"Hicrî ay 1-12 arasında olmalı: {ay}")
     son = ay_uzunlugu(yil, ay)
@@ -60,5 +74,5 @@ def jdn_to_hicri(jdn: int) -> tuple[int, int, int]:
     return yil, ay, gun
 
 
-__all__ = ["AY_ADLARI", "artik_yil_mi", "ay_uzunlugu", "hicri_to_jdn", "jdn_to_hicri",
+__all__ = ["AY_ADLARI", "MODEL", "dogrula", "tamsayi", "artik_yil_mi", "ay_uzunlugu", "hicri_to_jdn", "jdn_to_hicri",
            "gregorian_to_jdn"]

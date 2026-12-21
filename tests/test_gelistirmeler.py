@@ -34,7 +34,8 @@ class MetindenBulma(unittest.TestCase):
         self.assertEqual(b[1].miladi, ot.hicri_to_miladi(1306, 11, 29))
         self.assertEqual(b[2].miladi, date(1917, 2, 28))
         self.assertIsNone(b[3].miladi)
-        self.assertIn("29 gün", b[3].hata)
+        self.assertEqual(b[3].durum, "profil-disi")   # 0.5.0: gözlemsel 30. gün adayı
+        self.assertIn("29 gün", b[3].uyarilar[0])
 
     def test_miladi_yil_yakalanmaz(self):
         self.assertEqual(ot.tarihleri_bul("12 Mart 1917 günü"), [])
@@ -44,10 +45,10 @@ class Toplu(unittest.TestCase):
     def test_csv(self):
         girdi = io.StringIO("belge;tarih\nA-1;29/Za/1306\nA-2;30 Safer 1300\n")
         cikti = io.StringIO()
-        iyi, kotu = ot.csv_cevir(girdi, cikti, "tarih", "hicri")
-        self.assertEqual((iyi, kotu), (1, 1))
+        ozet = ot.csv_cevir(girdi, cikti, "tarih", "hicri")
+        self.assertEqual((ozet.cevrilen, ozet.belirsiz, ozet.hatali), (1, 1, 0))
         satirlar = cikti.getvalue().splitlines()
-        self.assertTrue(satirlar[0].startswith("belge;tarih;miladi;gun_adi"))
+        self.assertTrue(satirlar[0].startswith("belge;tarih;miladi;julyen;gun_adi"))
         self.assertIn(ot.hicri_to_miladi(1306, 11, 29).isoformat(), satirlar[1])
         self.assertIn("29 gün", satirlar[2])
 
