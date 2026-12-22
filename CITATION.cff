@@ -5,6 +5,7 @@ type: software
 version: 0.5.3
 date-released: 2026-12-21
 license: MIT
+doi: 10.5281/zenodo.25515522
 repository-code: "https://github.com/kcdilber-spec/osmanli-tarih"
 abstract: >-
   Osmanlı dönemi Hicrî (tablo takvimi), Rumî (1840-1925) ve Malî (1677-1840,

@@ -2,6 +2,7 @@
 
 [![Testler](https://github.com/kcdilber-spec/osmanli-tarih/actions/workflows/test.yml/badge.svg)](https://github.com/kcdilber-spec/osmanli-tarih/actions/workflows/test.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25515522.svg)](https://doi.org/10.5281/zenodo.25515522)
 
 Osmanlı dönemi **Hicrî**, **Rumî** ve **Malî** tarihlerini **Miladî** takvime ve
 birbirine çeviren, bağımlılığı olmayan küçük bir Python paketi. Denetlenebilir bir
@@ -405,7 +406,10 @@ Değişiklikler [CHANGELOG.md](https://github.com/kcdilber-spec/osmanli-tarih/bl
 
 Bu paketi bir çalışmada kullanırsanız lütfen sürüm numarasıyla atıf yapın. Atıf
 bilgisi [CITATION.cff](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CITATION.cff)
-dosyasındadır. Henüz bir DOI alınmadı.
+dosyasındadır. Zenodo arşivi: [doi:10.5281/zenodo.25515522](https://doi.org/10.5281/zenodo.25515522).
+
+> Dilber, K. C. (2026). *osmanli-tarih: Osmanlı dönemi Hicrî, Rumî ve Malî tarih
+> çevirici* (Sürüm 0.5.3) [Yazılım]. Zenodo. https://doi.org/10.5281/zenodo.25515522
 
 Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
@@ -461,4 +465,4 @@ Till Grallert's XSLT calendar conversion (which also covers Mali and Rumi) and
 the convertdate library. Contributions backed by a printed table or a dated
 document are very welcome (see CONTRIBUTING.md).
 
-License: MIT. Please cite the version you used (CITATION.cff); no DOI yet.
+License: MIT. Please cite the version you used (CITATION.cff); Zenodo DOI: 10.5281/zenodo.25515522.

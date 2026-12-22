@@ -5,6 +5,9 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+- Zenodo DOI'si (10.5281/zenodo.25515522) README'ye (rozet ve atıf örneği) ve CITATION.cff'e eklendi.
+
 ## [0.5.3] - 2026-12-21
 
 Belge ve veri temizliği. Kod davranışı 0.5.2 ile aynıdır.
