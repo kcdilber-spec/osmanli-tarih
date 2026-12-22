@@ -5,6 +5,10 @@ sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallar
 
 ## [Yayımlanmamış]
 
+### Eklenenler
+- Yazarın ORCID kimliği (0000-0003-0975-176X) CITATION.cff ve .zenodo.json'a
+  eklendi; sonraki Zenodo sürümleri bunu kendiliğinden alır.
+
 ### Düzeltilenler
 - Deneme sayfası: PyPI'ın "son sürüm" yanıtı önbellekte eski kaldığında
   (15 dakikaya kadar) sayfa hata vermek yerine gereken en düşük sürümü (0.6.0)
