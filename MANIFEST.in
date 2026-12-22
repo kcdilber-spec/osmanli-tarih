@@ -1,5 +1,6 @@
-include CHANGELOG.md CITATION.cff .zenodo.json CONTRIBUTING.md SECURITY.md YAYIN.md requirements-dev.txt
+include README_EN.md CHANGELOG.md CITATION.cff .zenodo.json CONTRIBUTING.md SECURITY.md YAYIN.md requirements-dev.txt
 graft tests
 graft veri
 graft dev
+graft docs
 global-exclude __pycache__ *.py[cod]

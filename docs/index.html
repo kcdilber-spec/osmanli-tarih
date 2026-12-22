@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>osmanli-tarih: deneme sayfası</title>
+<meta name="description" content="Osmanlı dönemi Hicrî, Rumî ve Malî tarihleri tarayıcıda Miladî takvime çevirin. Ottoman Hijri, Rumi and fiscal date converter in the browser.">
+<style>
+  :root { --yazi:#1d2330; --soluk:#5b6475; --zemin:#fbfaf7; --kart:#ffffff; --cizgi:#d9d6cf;
+          --vurgu:#7a2e1f; --iyi:#1f6b3a; --dikkat:#8a5a00; --kotu:#a1261c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --yazi:#e8e6e1; --soluk:#a3a8b3; --zemin:#15171c; --kart:#1e2128; --cizgi:#353a45;
+            --vurgu:#e39a7f; --iyi:#6fcf97; --dikkat:#f2c14e; --kotu:#ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         color:var(--yazi); background:var(--zemin); }
+  main { max-width: 900px; margin: 0 auto; padding: 1.25rem; }
+  header { display:flex; flex-wrap:wrap; align-items:baseline; gap:.5rem 1rem; }
+  h1 { font-size:1.6rem; margin:.2rem 0; }
+  h2 { font-size:1.15rem; margin:0 0 .6rem; }
+  .dil { margin-left:auto; }
+  .dil button { font-size:.85rem; padding:.2rem .6rem; }
+  .not { color:var(--soluk); font-size:.92rem; }
+  section { background:var(--kart); border:1px solid var(--cizgi); border-radius:10px;
+            padding:1rem 1.1rem; margin:1rem 0; }
+  label { font-weight:600; font-size:.92rem; display:block; margin:.4rem 0 .2rem; }
+  input[type=text], select, textarea { font:inherit; color:inherit; background:var(--zemin);
+            border:1px solid var(--cizgi); border-radius:6px; padding:.45rem .55rem; }
+  input[type=text] { width:100%; }
+  textarea { width:100%; min-height:6rem; }
+  .satir { display:flex; flex-wrap:wrap; gap:.6rem; align-items:end; }
+  .satir > div { flex:1 1 12rem; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--vurgu); color:var(--vurgu);
+           background:transparent; border-radius:6px; padding:.4rem .9rem; }
+  button.ana { background:var(--vurgu); color:var(--kart); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .ornekler button { font-size:.85rem; padding:.15rem .5rem; margin:.15rem .2rem 0 0;
+                     border-color:var(--cizgi); color:var(--soluk); }
+  dl { display:grid; grid-template-columns: max-content 1fr; gap:.25rem .9rem; margin:.8rem 0 0; }
+  dt { color:var(--soluk); }
+  dd { margin:0; overflow-wrap:anywhere; }
+  .durum { font-weight:700; }
+  .durum.kural, .durum.aritmetik, .durum.model { color:var(--iyi); }
+  .durum.belirsiz, .durum.profil-disi, .durum.cozulemedi { color:var(--dikkat); }
+  .durum.gecersiz { color:var(--kotu); }
+  ul.uyari { margin:.2rem 0; padding-left:1.1rem; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; margin-top:.6rem; }
+  th, td { border-bottom:1px solid var(--cizgi); padding:.3rem .4rem; text-align:left; vertical-align:top; }
+  .yukleniyor { color:var(--soluk); }
+  .hata { color:var(--kotu); }
+  footer { color:var(--soluk); font-size:.85rem; margin:1.5rem 0 2rem; }
+  a { color:var(--vurgu); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>osmanli-tarih</h1>
+    <span class="not" id="surum" data-tr="Yükleniyor…" data-en="Loading…">Yükleniyor…</span>
+    <span class="dil"><button type="button" id="dil-dugme" aria-label="Dil / Language">English</button></span>
+  </header>
+  <p data-tr="Osmanlı dönemi Hicrî, Rumî ve Malî tarihleri Miladî takvime çevirir. Hesap tarayıcınızda, paketin kendisiyle yapılır; yazdığınız tarih ve seçtiğiniz dosya hiçbir sunucuya gönderilmez."
+     data-en="Converts Ottoman-era Hijri, Rumi and fiscal (Mali) dates to the Gregorian calendar. The package itself runs in your browser; the dates you type and the file you choose are not sent to any server.">
+    Osmanlı dönemi Hicrî, Rumî ve Malî tarihleri Miladî takvime çevirir. Hesap tarayıcınızda, paketin
+    kendisiyle yapılır; yazdığınız tarih ve seçtiğiniz dosya hiçbir sunucuya gönderilmez.</p>
+  <p class="not" data-tr="Sonuçlar hesaplamadır, belgeyle doğrulanmış değildir. Hicrî tablo takvimi gözleme dayalı ay başlarından 1-2 gün sapabilir; 1677-1840 Malî kronolojisi tarihçi denetiminden geçmemiş bir modeldir. Her sonuçta durum, model ve uyarıları okuyun."
+     data-en="Results are calculations, not verified against documents. The tabular Hijri calendar can differ by 1-2 days from observed month starts; the 1677-1840 fiscal chronology is a model, not a historian-verified chronology. Read the status, model and warnings of each result.">
+    Sonuçlar hesaplamadır, belgeyle doğrulanmış değildir. Hicrî tablo takvimi gözleme dayalı ay
+    başlarından 1-2 gün sapabilir; 1677-1840 Malî kronolojisi tarihçi denetiminden geçmemiş bir modeldir.
+    Her sonuçta durum, model ve uyarıları okuyun.</p>
+
+  <section aria-labelledby="b-tek">
+    <h2 id="b-tek" data-tr="Bir tarihi çevir" data-en="Convert one date">Bir tarihi çevir</h2>
+    <form id="tek-form" class="satir">
+      <div style="flex-basis:20rem">
+        <label for="tek-girdi" data-tr="Tarih" data-en="Date">Tarih</label>
+        <input type="text" id="tek-girdi" value="fî 12 Rebîülevvel sene 1300" autocomplete="off" spellcheck="false">
+      </div>
+      <div>
+        <label for="tek-takvim" data-tr="Takvim" data-en="Calendar">Takvim</label>
+        <select id="tek-takvim">
+          <option value="otomatik" data-tr="Ay adından bul" data-en="Detect from month name">Ay adından bul</option>
+          <option value="hicri" data-tr="Hicrî" data-en="Hijri">Hicrî</option>
+          <option value="rumi" data-tr="Rumî" data-en="Rumi">Rumî</option>
+          <option value="mali" data-tr="Malî" data-en="Fiscal (Mali)">Malî</option>
+        </select>
+      </div>
+      <div>
+        <label for="tek-profil" data-tr="Malî model" data-en="Fiscal model">Malî model</label>
+        <select id="tek-profil"><option value="" data-tr="Varsayılan" data-en="Default">Varsayılan</option></select>
+      </div>
+      <div style="flex:0 0 auto"><button class="ana" type="submit" disabled data-tr="Çevir" data-en="Convert">Çevir</button></div>
+    </form>
+    <div class="ornekler"><span class="not" data-tr="Örnekler:" data-en="Examples:">Örnekler:</span>
+      <button type="button">29/Za/1306</button><button type="button">15 Şubat 1332</button>
+      <button type="button">1 Mart 1333</button><button type="button">1 Mart 1155</button>
+      <button type="button">7 Zilhicce 1293</button></div>
+    <div id="tek-sonuc" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="b-metin">
+    <h2 id="b-metin" data-tr="Metindeki tarihleri bul" data-en="Find dates in a text">Metindeki tarihleri bul</h2>
+    <form id="metin-form">
+      <label for="metin-girdi" class="not" data-tr="Bir belge transkripsiyonu yapıştırın" data-en="Paste a document transcription">Bir belge transkripsiyonu yapıştırın</label>
+      <textarea id="metin-girdi" spellcheck="false">... fî 12 Rebîülevvel sene 1300 tarihli tezkire ile 15 Şubat 1332 tarihli kararname ... 29/Za/1306</textarea>
+      <p><button class="ana" type="submit" disabled data-tr="Bul ve çevir" data-en="Find and convert">Bul ve çevir</button></p>
+    </form>
+    <div id="metin-sonuc" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="b-dosya">
+    <h2 id="b-dosya" data-tr="CSV dosyası çevir" data-en="Convert a CSV file">CSV dosyası çevir</h2>
+    <p class="not" data-tr="Tarih sütunu ve takvim verilmezse kendiliğinden bulunur. Excel dosyasını önce CSV olarak kaydedin; Excel dosyaları için bilgisayarınızda komut satırını kullanabilirsiniz (osmanli-tarih dosya katalog.xlsx)."
+       data-en="The date column and calendar are detected if you leave them empty. Save an Excel file as CSV first; for Excel files you can use the command line on your computer (osmanli-tarih dosya katalog.xlsx).">
+      Tarih sütunu ve takvim verilmezse kendiliğinden bulunur. Excel dosyasını önce CSV olarak kaydedin;
+      Excel dosyaları için bilgisayarınızda komut satırını kullanabilirsiniz (osmanli-tarih dosya katalog.xlsx).</p>
+    <form id="dosya-form" class="satir">
+      <div style="flex-basis:16rem">
+        <label for="dosya-girdi" data-tr="CSV dosyası" data-en="CSV file">CSV dosyası</label>
+        <input type="file" id="dosya-girdi" accept=".csv,.tsv,.txt,text/csv">
+      </div>
+      <div>
+        <label for="dosya-sutun" data-tr="Tarih sütunu (isteğe bağlı)" data-en="Date column (optional)">Tarih sütunu (isteğe bağlı)</label>
+        <input type="text" id="dosya-sutun" autocomplete="off">
+      </div>
+      <div>
+        <label for="dosya-takvim" data-tr="Takvim" data-en="Calendar">Takvim</label>
+        <select id="dosya-takvim">
+          <option value="otomatik" data-tr="Ay adından bul" data-en="Detect from month name">Ay adından bul</option>
+          <option value="hicri" data-tr="Hicrî" data-en="Hijri">Hicrî</option>
+          <option value="rumi" data-tr="Rumî" data-en="Rumi">Rumî</option>
+          <option value="mali" data-tr="Malî" data-en="Fiscal (Mali)">Malî</option>
+        </select>
+      </div>
+      <div style="flex:0 0 auto"><button class="ana" type="submit" disabled data-tr="Çevir" data-en="Convert">Çevir</button></div>
+    </form>
+    <div id="dosya-sonuc" aria-live="polite"></div>
+  </section>
+
+  <footer>
+    <span data-tr="Kaynak kodu, belgeler ve sınırlar:" data-en="Source code, documentation and limitations:">Kaynak kodu, belgeler ve sınırlar:</span>
+    <a href="https://github.com/kcdilber-spec/osmanli-tarih">GitHub</a> ·
+    <a href="https://github.com/kcdilber-spec/osmanli-tarih/blob/main/README_EN.md">English documentation</a> ·
+    <a href="https://pypi.org/project/osmanli-tarih/">PyPI</a> ·
+    <a href="https://doi.org/10.5281/zenodo.25515521">DOI 10.5281/zenodo.25515521</a> · MIT.
+    <span data-tr="Bu sayfa Python'u tarayıcıda çalıştırmak için Pyodide'i jsDelivr'den, paketi PyPI'dan yükler."
+          data-en="This page loads Pyodide from jsDelivr to run Python in the browser and the package from PyPI.">
+      Bu sayfa Python'u tarayıcıda çalıştırmak için Pyodide'i jsDelivr'den, paketi PyPI'dan yükler.</span>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/pyodide@314.0.8/pyodide.js"
+        integrity="sha384-0Tw0jFeRF+UzB1HbzjzDi5ZNMyMclQPHmYkEquv9V+lAj/rZBHxu1c35Uq28kDPo"
+        crossorigin="anonymous"></script>
+<script>
+"use strict";
+const PYODIDE = "https://cdn.jsdelivr.net/npm/pyodide@314.0.8/";
+const EN_AZ_SURUM = [0, 6, 0];
+let dil = (navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en";
+let py = null;
+
+const METIN = {
+  tr: { miladi: "Miladî", gun: "Haftanın günü", takvim: "Takvim", durum: "Durum", model: "Model",
+        aralik: "Olası aralık", adaylar: "Adaylar", uyarilar: "Uyarılar", hata: "Hata",
+        bulunamadi: "Metinde tanınan tarih ifadesi yok.", ifade: "İfade",
+        satir: (o) => `${o.toplam} satır: ${o.cevrilen} çevrildi, ${o.belirsiz} belirsiz ya da modele göre değişiyor, ${o.hatali} geçersiz. Tarih sütunu: “${o.sutun}”.`,
+        indir: "Sonucu indir (CSV)", dosyaSec: "Önce bir CSV dosyası seçin.",
+        yuklenemedi: "Paket yüklenemedi. İnternet bağlantınızı denetleyip sayfayı yenileyin.",
+        eski: (s) => `PyPI'daki sürüm (${s}) bu sayfa için eski; 0.6.0 ya da sonrası gerekir.`,
+        hazir: (s) => `sürüm ${s}, tarayıcıda çalışıyor` },
+  en: { miladi: "Gregorian", gun: "Weekday", takvim: "Calendar", durum: "Status", model: "Model",
+        aralik: "Possible range", adaylar: "Candidates", uyarilar: "Warnings", hata: "Error",
+        bulunamadi: "No date expressions recognised in the text.", ifade: "Expression",
+        satir: (o) => `${o.toplam} rows: ${o.cevrilen} converted, ${o.belirsiz} uncertain or model-dependent, ${o.hatali} invalid. Date column: “${o.sutun}”.`,
+        indir: "Download result (CSV)", dosyaSec: "Choose a CSV file first.",
+        yuklenemedi: "The package could not be loaded. Check your connection and reload the page.",
+        eski: (s) => `The version on PyPI (${s}) is too old for this page; 0.6.0 or later is needed.`,
+        hazir: (s) => `version ${s}, running in your browser` },
+};
+// Paketin Türkçe durum açıklamalarının İngilizcesi (sonuç alanları Türkçe kalır).
+const DURUM_EN = {
+  kural: "Official calendar rule (Rumi 1840-1925).",
+  aritmetik: "Tabular Hijri calendar; look for the actual day within the possible range.",
+  model: "Pre-1840 fiscal date; all models agree, but not verified against documents.",
+  belirsiz: "Models disagree, the year is missing in some models, sources conflict or the calendar was assumed; read candidates and warnings.",
+  "profil-disi": "Not valid in the chosen model, valid in another; see candidates.",
+  cozulemedi: "Structurally valid, but no model yields a day and sources conflict (Mali 1255).",
+  gecersiz: "Structurally impossible, calendar not recognised or unreadable input.",
+};
+let surumMetni = null;
+
+function el(etiket, ozellik = {}, ...cocuklar) {
+  const e = document.createElement(etiket);
+  for (const [k, v] of Object.entries(ozellik)) {
+    if (k === "class") e.className = v; else e.setAttribute(k, v);
+  }
+  for (const c of cocuklar) if (c != null) e.append(c);
+  return e;
+}
+
+function dilUygula() {
+  document.documentElement.lang = dil;
+  for (const e of document.querySelectorAll("[data-tr]")) e.textContent = e.dataset[dil];
+  document.getElementById("dil-dugme").textContent = dil === "tr" ? "English" : "Türkçe";
+  if (surumMetni) document.getElementById("surum").textContent = surumMetni();
+}
+document.getElementById("dil-dugme").addEventListener("click", () => {
+  dil = dil === "tr" ? "en" : "tr"; dilUygula();
+});
+
+function sonucKarti(j) {
+  const m = METIN[dil];
+  const dl = el("dl");
+  const ekle = (ad, deger) => { if (deger) dl.append(el("dt", {}, ad), el("dd", {}, deger)); };
+  ekle(m.takvim, j.takvim);
+  ekle(m.miladi, j.miladi ? j.gosterim : null);
+  ekle(m.gun, j.gun_adi);
+  const durum = el("dd", {}, el("span", { class: "durum " + j.durum }, j.durum), " ",
+                   el("span", { class: "not" }, dil === "tr" ? j.durum_aciklamasi || "" : DURUM_EN[j.durum] || ""));
+  dl.append(el("dt", {}, m.durum), durum);
+  ekle(m.model, j.model);
+  ekle(m.aralik, j.aralik ? j.aralik.join(" – ") : null);
+  if (j.adaylar && j.adaylar.length)
+    ekle(m.adaylar, j.adaylar.map((a) => `${a.miladi} (${a.model})`).join("; "));
+  if (j.uyarilar && j.uyarilar.length)
+    ekle(m.uyarilar, el("ul", { class: "uyari" }, ...j.uyarilar.map((u) => el("li", {}, u))));
+  if (j.hata) ekle(m.hata, el("span", { class: "hata" }, j.hata));
+  return dl;
+}
+
+function surumKarsilastir(a, b) {
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) - (b[i] || 0);
+  return 0;
+}
+
+async function yukle() {
+  const istenen = new URLSearchParams(location.search).get("surum");
+  const adres = istenen && /^[0-9][0-9a-z.]*$/i.test(istenen)
+    ? `https://pypi.org/pypi/osmanli-tarih/${istenen}/json`
+    : "https://pypi.org/pypi/osmanli-tarih/json";
+  const [pyodide, bilgi, demo] = await Promise.all([
+    loadPyodide({ indexURL: PYODIDE }),
+    fetch(adres).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+    fetch("demo.py").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }),
+  ]);
+  const surum = bilgi.info.version;
+  const parca = surum.split(".").map((x) => parseInt(x, 10));
+  if (surumKarsilastir(parca, EN_AZ_SURUM) < 0) throw new Error(METIN[dil].eski(surum));
+  const teker = bilgi.urls.find((u) => u.packagetype === "bdist_wheel");
+  const veri = await fetch(teker.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+  const ozet = await crypto.subtle.digest("SHA-256", veri);
+  const hex = [...new Uint8Array(ozet)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (teker.digests && teker.digests.sha256 && hex !== teker.digests.sha256)
+    throw new Error("SHA-256");
+  pyodide.unpackArchive(veri, "wheel");
+  pyodide.runPython(demo);
+  py = {
+    surum: pyodide.globals.get("surum"), profiller: pyodide.globals.get("profiller"),
+    tek: pyodide.globals.get("tek"), metin_bul: pyodide.globals.get("metin_bul"),
+    csv_cevir: pyodide.globals.get("csv_cevir"),
+  };
+  const sec = document.getElementById("tek-profil");
+  for (const p of JSON.parse(py.profiller())) sec.append(el("option", { value: p }, p));
+  const s = py.surum();
+  surumMetni = () => METIN[dil].hazir(s);
+  document.getElementById("surum").textContent = surumMetni();
+  for (const d of document.querySelectorAll("button[type=submit]")) d.disabled = false;
+}
+
+function cagir(kutu, is) {
+  kutu.replaceChildren();
+  try { is(); }
+  catch (h) { kutu.replaceChildren(el("p", { class: "hata" }, String(h.message || h).split("\n").filter(Boolean).pop())); }
+}
+
+document.getElementById("tek-form").addEventListener("submit", (o) => {
+  o.preventDefault();
+  const kutu = document.getElementById("tek-sonuc");
+  cagir(kutu, () => {
+    const j = JSON.parse(py.tek(document.getElementById("tek-girdi").value,
+      document.getElementById("tek-takvim").value, document.getElementById("tek-profil").value));
+    kutu.append(sonucKarti(j));
+  });
+});
+for (const d of document.querySelectorAll(".ornekler button")) {
+  d.addEventListener("click", () => {
+    document.getElementById("tek-girdi").value = d.textContent;
+    document.getElementById("tek-takvim").value = "otomatik";
+    if (py) document.getElementById("tek-form").requestSubmit();
+  });
+}
+
+document.getElementById("metin-form").addEventListener("submit", (o) => {
+  o.preventDefault();
+  const kutu = document.getElementById("metin-sonuc");
+  cagir(kutu, () => {
+    const m = METIN[dil];
+    const liste = JSON.parse(py.metin_bul(document.getElementById("metin-girdi").value));
+    if (!liste.length) { kutu.append(el("p", { class: "not" }, m.bulunamadi)); return; }
+    const govde = el("tbody");
+    for (const j of liste) {
+      govde.append(el("tr", {}, el("td", {}, j.metin), el("td", {}, j.takvim),
+        el("td", {}, j.miladi || "–"), el("td", {}, el("span", { class: "durum " + j.durum }, j.durum)),
+        el("td", {}, [...(j.uyarilar || []), j.hata].filter(Boolean).join(" | "))));
+    }
+    kutu.append(el("table", {}, el("thead", {}, el("tr", {}, ...[m.ifade, m.takvim, m.miladi, m.durum, m.uyarilar]
+      .map((b) => el("th", {}, b)))), govde));
+  });
+});
+
+document.getElementById("dosya-form").addEventListener("submit", async (o) => {
+  o.preventDefault();
+  const kutu = document.getElementById("dosya-sonuc");
+  const dosya = document.getElementById("dosya-girdi").files[0];
+  if (!dosya) { kutu.replaceChildren(el("p", { class: "hata" }, METIN[dil].dosyaSec)); return; }
+  const metin = await dosya.text();
+  cagir(kutu, () => {
+    const j = JSON.parse(py.csv_cevir(metin, document.getElementById("dosya-sutun").value.trim(),
+      document.getElementById("dosya-takvim").value));
+    const blob = new Blob(["\ufeff" + j.csv], { type: "text/csv;charset=utf-8" });
+    const ad = dosya.name.replace(/\.[^.]+$/, "") + "-cevrilmis.csv";
+    const bag = el("a", { href: URL.createObjectURL(blob), download: ad }, METIN[dil].indir);
+    kutu.append(el("p", {}, METIN[dil].satir(j)), el("p", {}, bag));
+  });
+});
+
+dilUygula();
+yukle().catch((h) => {
+  const metin = h && h.message && /0\.6/.test(h.message) ? h.message : METIN[dil].yuklenemedi;
+  document.getElementById("surum").textContent = metin;
+  document.getElementById("surum").className = "hata";
+  console.error(h);
+});
+</script>
+</body>
+</html>

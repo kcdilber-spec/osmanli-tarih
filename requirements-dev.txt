@@ -1,3 +1,5 @@
 # Yalnız geliştirme ve çapraz denetim için; paketin çalışma bağımlılığı yoktur.
 convertdate==2.4.0
 pymeeus==0.5.12
+# Excel (.xlsx) testleri için; paket bunu yalnız "osmanli-tarih[excel]" ile ister
+openpyxl==3.1.5

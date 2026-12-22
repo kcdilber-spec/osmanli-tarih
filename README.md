@@ -2,6 +2,7 @@
 
 [![Testler](https://github.com/kcdilber-spec/osmanli-tarih/actions/workflows/test.yml/badge.svg)](https://github.com/kcdilber-spec/osmanli-tarih/actions/workflows/test.yml)
 [![Lisans: MIT](https://img.shields.io/badge/lisans-MIT-blue.svg)](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/osmanli-tarih.svg)](https://pypi.org/project/osmanli-tarih/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25515521.svg)](https://doi.org/10.5281/zenodo.25515521)
 
 Osmanlı dönemi **Hicrî**, **Rumî** ve **Malî** tarihlerini **Miladî** takvime ve
@@ -11,7 +12,12 @@ birbirine çeviren, bağımlılığı olmayan küçük bir Python paketi. Denetl
 sonuç, hangi modelle hesaplandığını, kaynağını, olası adayları ve uyarıları
 birlikte verir. Tek model işlevleri (`hicri_to_miladi` vb.) yalnız tarihi döndürür.
 
-*English summary: [below](#english).*
+- **Kurmadan denemek için:** [tarayıcıda çalışan deneme sayfası](https://kcdilber-spec.github.io/osmanli-tarih/)
+  (tek tarih, metindeki tarihler ve CSV dosyası; veriler tarayıcıdan çıkmaz).
+- **Bir katalog tablosunu çevirmek için:** `osmanli-tarih dosya katalog.xlsx`
+  ([Dosya çevirme](#dosya-çevirme-csv-ve-excel)).
+
+*English documentation: [README_EN.md](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/README_EN.md).*
 
 ## Ne yapar, ne yapmaz
 
@@ -58,7 +64,8 @@ gelenekleri ayrıca değerlendirilmelidir.
 Python 3.10 veya üstü gerekir. Paketin başka bağımlılığı yoktur.
 
 ```bash
-pip install osmanli-tarih        # PyPI'da yayımlandıktan sonra
+pip install osmanli-tarih
+pip install "osmanli-tarih[excel]"   # Excel (.xlsx) dosyaları için openpyxl ile birlikte
 ```
 
 Ya da kaynaktan:
@@ -126,6 +133,54 @@ birini farklı bir listeyle taşıyamaz; `sivis=` ile verilen listeler
 `cevir_sonuc` ve `metinden_sonuc` tarih hatalarında istisna fırlatmaz; sorunu
 `durum` ve `hata` alanlarında döndürür.
 
+### Dosya çevirme (CSV ve Excel)
+
+Bir katalog ya da veri tablosundaki tarih sütununu tek komutla çevirmek için:
+
+```bash
+osmanli-tarih dosya katalog.xlsx                 # sonuç: katalog-cevrilmis.xlsx
+osmanli-tarih dosya katalog.csv                  # sonuç: katalog-cevrilmis.csv
+osmanli-tarih dosya katalog.xlsx --sutun "Belge Tarihi" --takvim hicri -o sonuc.csv
+```
+
+- **Tarih sütunu** verilmezse adı `tarih` ya da `date` olan (ya da adında bunlar
+  geçen) sütun, o da yoksa değerlerinin çoğu tarih olarak okunan sütun seçilir.
+  Karar verilemezse komut durur ve `--sutun` ister.
+- **Takvim** verilmezse (`--takvim otomatik`) her hücrenin takvimi ay adından
+  bulunur: Hicrî ay adı ya da katalog kısaltması (`29/Za/1306`) Hicrî; Jülyen ay
+  adı ve 1256 ve sonrası yıl Rumî; 1256 öncesi yıl Malî **varsayılır**, uyarı
+  yazılır ve sonuç `belirsiz` olur. Ay adı olmayan hücrelerde (`12/3/1300`)
+  takvim seçilemez; satır `gecersiz` olur ve `--takvim hicri` gibi açıkça
+  verilmesi gerekir.
+- **Eklenen sütunlar:** `takvim`, `miladi`, `julyen`, `gun_adi`, `olasi_bas`,
+  `olasi_son`, `durum`, `model`, `adaylar`, `uyari`, `hata`,
+  `belgesel_dogrulama`, `paket_surumu`. `--tum-sutunlar` `toplu` komutunun bütün
+  kaynak sütunlarını ekler. Girdideki sütunlar ve değerler olduğu gibi kalır.
+- **Excel:** ilk sayfa okunur (`--sayfa` ile başka bir sayfa). Çıktının ikinci
+  sayfası (`aciklama`) durum değerlerini ve sınırları açıklar. Bütün hücreler
+  metin olarak yazılır, formül olarak yorumlanmaz. Excel desteği için
+  `pip install "osmanli-tarih[excel]"` gerekir; paketin kendisi yine
+  bağımlılıksızdır.
+- **CSV:** ayırıcı (virgül, noktalı virgül, sekme) kendiliğinden bulunur ve
+  çıktıda korunur. Çıktı Excel'in Türkçe harfleri doğru açması için UTF-8 BOM ile
+  yazılır ve `=`, `+`, `-`, `@` ile başlayan hücrelerin başına `'` konur
+  (`--ham` ile kapatılır).
+- Girdi dosyasına dokunulmaz. Çıkış kodları `toplu` ile aynıdır (`--kati` dahil).
+
+Tek bir tarihin takvimini ay adından bulmak için `osmanli-tarih cevir "fî 12
+Rebîülevvel sene 1300"`. Python'da aynı işler `ot.dosya_cevir("katalog.xlsx")`,
+`ot.hucre_cevir("15 Şubat 1332")` ve `ot.otomatik_sonuc(...)` ile yapılır.
+
+Bütün seçenekleri açıkça isteyen eski `toplu` komutu (aşağıda) değişmeden durur.
+
+### Deneme sayfası
+
+[kcdilber-spec.github.io/osmanli-tarih](https://kcdilber-spec.github.io/osmanli-tarih/)
+paketi kurmadan dener: tek tarih, metindeki tarihler ve CSV dosyası çevirisi.
+Sayfa Python'u tarayıcıda çalıştırır (Pyodide, jsDelivr'den) ve paketin
+PyPI'daki son sürümünü yükler; hesap paketin kendisiyle yapılır, yazılan tarih ve
+seçilen dosya bir sunucuya gönderilmez. Sayfanın kaynağı `docs/` klasöründedir.
+
 ### Tek model işlevleri
 
 ```python
@@ -178,6 +233,7 @@ Sınırlar:
 ### Komut satırı
 
 ```bash
+osmanli-tarih cevir "fî 12 Rebîülevvel sene 1300"   # takvim ay adından bulunur
 osmanli-tarih hicri "12 Rebîülevvel 1300" --gun Cuma
 osmanli-tarih rumi "15 Şubat 1332"
 osmanli-tarih mali "1 Mart 1155"               # durum, model, adaylar, uyarılar
@@ -186,6 +242,7 @@ osmanli-tarih miladi 1742-03-12                # Hicrî, Rumî, Malî (bütün m
 osmanli-tarih mali "1 Mart 1155" --json        # makine okunur sonuç (miladi ve bul da --json alır)
 osmanli-tarih profiller                        # Malî modelleri ve kaynakları
 osmanli-tarih bul belge.txt                    # metin, takvim, sonuç, durum, model, adaylar, uyarılar
+osmanli-tarih dosya katalog.xlsx               # bkz. "Dosya çevirme"
 osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv \
     --reddedilen bozuk.csv --kati
 osmanli-tarih tablo --bas 1200 --son 1342 -o muharrem.csv
@@ -286,9 +343,8 @@ SHA-256 özetleriyle listeler.
 
 4. **Kaynaklı Malî yıl etiketleri** (`veri/mali_yil_etiketleri.csv`,
    `tests/test_mali_yil_etiketleri.py`): 1088-1256 arasında 13 Malî yıl için
-   yılbaşının hangi Jülyen yılına düştüğü ya da yılın atlandığı. Satırlar yapay
-   zekâ aracıyla derlenmiş bir karşılaştırma formundan alındı; her kaynak ayrıca
-   açılıp denetlendi. 7 satır doğrulandı, 1 satır kısmen doğrulandı ve bu 8
+   yılbaşının hangi Jülyen yılına düştüğü ya da yılın atlandığı. Satırlar bir
+   karşılaştırma formundan alındı; her kaynak ayrıca açılıp denetlendi. 7 satır doğrulandı, 1 satır kısmen doğrulandı ve bu 8
    satır varsayılan modelle uyuşuyor. 4 satırda kaynaklar çelişiyor (1154/1155,
    1189, 1255) ve paket bu yılları zaten `belirsiz`, `profil-disi` ya da
    `cozulemedi` işaretliyor; 1 satır doğrulanamadı. **Bu bir tarihçi denetimi
@@ -406,10 +462,12 @@ Değişiklikler [CHANGELOG.md](https://github.com/kcdilber-spec/osmanli-tarih/bl
 
 Bu paketi bir çalışmada kullanırsanız lütfen sürüm numarasıyla atıf yapın. Atıf
 bilgisi [CITATION.cff](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CITATION.cff)
-dosyasındadır. Zenodo arşivi, bütün sürümler için: [doi:10.5281/zenodo.25515521](https://doi.org/10.5281/zenodo.25515521). 0.5.3 sürümünün kendi DOI'si: 10.5281/zenodo.25515522.
+dosyasındadır. Zenodo arşivi, bütün sürümler için: [doi:10.5281/zenodo.25515521](https://doi.org/10.5281/zenodo.25515521).
+Her sürümün kendi DOI'si Zenodo kaydında listelenir (ör. 0.5.3: 10.5281/zenodo.25515522);
+kullandığınız sürümün DOI'sini yazmanız önerilir.
 
 > Dilber, K. C. (2026). *osmanli-tarih: Osmanlı dönemi Hicrî, Rumî ve Malî tarih
-> çevirici* (Sürüm 0.5.3) [Yazılım]. Zenodo. https://doi.org/10.5281/zenodo.25515522
+> çevirici* (Sürüm 0.6.0) [Yazılım]. Zenodo. https://doi.org/10.5281/zenodo.25515521
 
 Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
@@ -419,50 +477,18 @@ Lisans: [MIT](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/LICENSE).
 
 **osmanli-tarih** is a small, dependency-free Python research-software prototype
 that converts Ottoman-era **Hijri**, **Rumi** and fiscal **Mali** dates to the
-Gregorian calendar and back. In the structured API (`cevir_sonuc`,
-`metinden_sonuc`, `miladi_sonuc`, and `--json` on the command line) each result
-reports the model used, its source, candidate dates and warnings; the
-single-model functions return only the date.
+Gregorian calendar and back. Every result reports the model used, its source,
+candidate dates and warnings. The pre-1840 fiscal chronology is a model, **not a
+historian-verified chronology**, and tabular Hijri dates can differ by 1-2 days
+from documents.
 
-| Calendar | Range | Model id | Kind of result |
-|---|---|---|---|
-| Hijri | 1 Muharram 1 - 2 Rabi II 9666 AH (= 31 Dec 9999) | `hicri-tablo-II-sivil` | Tabular (type II, civil epoch); documents may differ by 1-2 days |
-| Rumi | 1 Mart 1256 - 31 Kânûn-ı Evvel 1341 (13 March 1840 - 31 December 1925) | `rumi-resmi-1840-1925` | Official calendar rule |
-| Mali | 1 Mart 1088 - 1255 (1677-1840) | `mali-akgur-kural` and other profiles | Theoretical model |
-
-```python
-import osmanli_tarih as ot
-
-s = ot.cevir_sonuc("mali", 1155, "Mart", 1)   # recommended entry point
-s.miladi, s.durum, s.model, s.adaylar, s.uyarilar
-ot.metinden_sonuc("4 Zilhicce 987", "hicri").gosterim
-# "1580-02-01 (öncül Gregoryen) = Jülyen 1580-01-22"
-ot.hicri_to_miladi(1300, "Rebîülevvel", 12)   # single-model function: date(1883, 1, 21)
-ot.tarihleri_bul("fî 12 Rebîülevvel sene 1300")
+```bash
+pip install osmanli-tarih                       # or "osmanli-tarih[excel]" for .xlsx files
+osmanli-tarih cevir "fî 12 Rebîülevvel sene 1300"   # calendar detected from the month name
+osmanli-tarih dosya catalogue.xlsx              # converts the date column, writes catalogue-cevrilmis.xlsx
 ```
 
-`durum` (status) is one of `kural` (official rule), `aritmetik` (tabular Hijri),
-`model` (pre-1840 Mali, all models agree), `belirsiz` (uncertain: models disagree
-or sources conflict), `profil-disi` (not valid in the chosen model, valid in
-another: see `adaylar`), `cozulemedi` (structurally valid, but no model yields a
-date and the sources conflict: Mali 1255) or `gecersiz` (structurally invalid). Dates are proleptic Gregorian
-before 15 October 1582; the Julian equivalent is in `julyen` and `gosterim`.
+Try it without installing: [browser demo](https://kcdilber-spec.github.io/osmanli-tarih/).
+Full English documentation: [README_EN.md](https://github.com/kcdilber-spec/osmanli-tarih/blob/main/README_EN.md).
 
-**Fiscal (Mali) years.** The skipped (*sıvış*) years before 1840 are disputed.
-Applying A. N. Akgür's rule with the tabular Hijri calendar gives 1121, 1154,
-1188, 1221, 1255. H. Sahillioğlu (1967-68, p. 102) projects 1155, 1189, 1222 and
-1256 from the 33-year cycle without decision documents, and states on p. 83 that
-1255 and 1288 were not actually skipped. The package does not pick a winner: it
-computes all profiles (including a ±2-day sensitivity check) and marks results as
-uncertain where they differ. The `mali-sahillioglu-hibrit` profile is a model
-built by this package, **not a historian-verified chronology**. No external
-reference dates yet exist for the 1677-1840 fiscal period; this needs a
-historian's comparison with Unat's tables, *Takvîmü's-Sinîn* and archival
-documents.
-
-**Similar tools:** the Turkish Historical Society's online conversion guide,
-Till Grallert's XSLT calendar conversion (which also covers Mali and Rumi) and
-the convertdate library. Contributions backed by a printed table or a dated
-document are very welcome (see CONTRIBUTING.md).
-
-License: MIT. Please cite the version you used (CITATION.cff); Zenodo DOI (all versions): 10.5281/zenodo.25515521; version 0.5.3: 10.5281/zenodo.25515522.
+License: MIT. Please cite the version you used (CITATION.cff); Zenodo DOI (all versions): 10.5281/zenodo.25515521.

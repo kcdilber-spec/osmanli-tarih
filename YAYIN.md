@@ -60,6 +60,15 @@ Hemen ardından:
 4. DOI'yi CITATION.cff'e (`doi:`) ve README'ye ekleyin; bu küçük bir sonraki
    sürümle yapılır. DOI alınmadan README'de DOI yazılmaz.
 
+## 4a. Deneme sayfası (GitHub Pages, isteğe bağlı)
+
+**Settings > Pages > Build and deployment > Source: Deploy from a branch**,
+Branch: `main`, klasör: `/docs`, **Save**. Birkaç dakika sonra sayfa
+`https://kcdilber-spec.github.io/osmanli-tarih/` adresinde açılır. Sayfa paketin
+PyPI'daki son sürümünü yüklediği için 0.6.0 ya da sonrası PyPI'da olmalıdır;
+daha eski bir sürüm görürse bunu ekranda söyler. README bu adrese bağlantı
+verdiği için sayfanın sürümden önce açılması önerilir.
+
 ## 5. Duyuru
 
 Duyuru metninde ölçülmüş olanı yazın: 1840 öncesi Malî yıl etiketlerinin

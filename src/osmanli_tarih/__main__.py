@@ -5,6 +5,8 @@
   osmanli-tarih rumi "15 Şubat 1332"
   osmanli-tarih mali "1 Mart 1200" [--profil mali-sahillioglu-hibrit]
   osmanli-tarih miladi 1917-03-01
+  osmanli-tarih cevir "fî 12 Rebîülevvel sene 1300"   (takvim ay adından bulunur)
+  osmanli-tarih dosya katalog.xlsx                    (sütun ve takvim kendiliğinden)
   osmanli-tarih bul belge.txt
   osmanli-tarih toplu katalog.csv --sutun tarih --takvim hicri -o sonuc.csv
   osmanli-tarih tablo --bas 1200 --son 1342 -o muharrem.csv
@@ -30,7 +32,7 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from . import bul, cevir, mali, tablo, toplu
+from . import bul, cevir, dosya, mali, tablo, toplu
 from .hatalar import GecersizTarih
 from .sonuc import Sonuc, metinden_sonuc, miladi_sonuc
 
@@ -139,6 +141,28 @@ def main(argv: list[str] | None = None) -> int:
             a.add_argument("--profil", choices=profiller,
                            help=f"Malî model (varsayılan {mali.VARSAYILAN_PROFIL})")
         a.add_argument("--json", action="store_true", help="Makine okunur JSON çıktı")
+    o = alt.add_parser("cevir", help="Takvimi ay adından bulup tek bir tarihi çevir")
+    o.add_argument("tarih")
+    o.add_argument("--profil", choices=profiller)
+    o.add_argument("--json", action="store_true", help="Makine okunur JSON çıktı")
+    d = alt.add_parser("dosya", help="CSV ya da Excel dosyasındaki tarih sütununu kolayca çevir",
+                       description="Sütun ve takvim verilmezse kendiliğinden bulunur. Çıktı "
+                                   "girdinin yanına <ad>-cevrilmis.<uzantı> olarak yazılır.")
+    d.add_argument("dosya", help=".csv, .tsv, .txt ya da .xlsx (Excel için: pip install "
+                                 "\"osmanli-tarih[excel]\")")
+    d.add_argument("--sutun", help="Tarih sütununun adı (verilmezse kendiliğinden seçilir)")
+    d.add_argument("--takvim", choices=list(dosya.TAKVIMLER), default="otomatik",
+                   help="Varsayılan otomatik: her hücrenin takvimi ay adından bulunur")
+    d.add_argument("--profil", choices=profiller)
+    d.add_argument("--sayfa", help="Excel sayfasının adı (varsayılan ilk sayfa)")
+    d.add_argument("-o", "--cikti", help="Çıktı dosyası; uzantısı biçimi belirler (.xlsx, .csv)")
+    d.add_argument("--tum-sutunlar", action="store_true",
+                   help="Bütün kaynak sütunlarını ekle (toplu komutuyla aynı takım)")
+    d.add_argument("--onek", default="", help="Eklenen sütun adlarına ön ek, ör. ot_")
+    d.add_argument("--ham", action="store_true",
+                   help="CSV çıktısında formül gibi başlayan hücrelere ' ekleme")
+    d.add_argument("--kati", action="store_true",
+                   help="Belirsiz, profil dışı ya da çözülemeyen satır varsa da 1 ile çık")
     b = alt.add_parser("bul", help="Metin dosyasındaki tarih ifadelerini bul ve çevir")
     b.add_argument("dosya", help="UTF-8 metin dosyası; '-' standart girdi")
     b.add_argument("--profil", choices=profiller)
@@ -165,6 +189,29 @@ def main(argv: list[str] | None = None) -> int:
         if a.komut in ("hicri", "rumi", "mali", "miladi"):
             return _tek(a.komut, a.tarih, getattr(a, "gun", None), getattr(a, "profil", None),
                         a.json)
+        if a.komut == "cevir":
+            s = dosya.otomatik_sonuc(a.tarih, profil=a.profil)
+            if a.json:
+                _json_yaz(s.json_sozluk())
+                return 2 if s.durum == "gecersiz" else 0
+            if s.durum == "gecersiz":
+                raise GecersizTarih(s.hata)
+            print(f"Takvim: {s.takvim}")
+            _yazdir_sonuc(s)
+            return 0
+        if a.komut == "dosya":
+            ozet = dosya.dosya_cevir(a.dosya, a.cikti, a.sutun, a.takvim, profil=a.profil,
+                                     sayfa=a.sayfa, onek=a.onek, tum_sutunlar=a.tum_sutunlar,
+                                     tablo_guvenli=not a.ham)
+            takvimler = ", ".join(f"{k}: {v}" for k, v in sorted(ozet.takvimler.items()))
+            print(f"Sütun: {ozet.sutun}; takvim: {ozet.takvim}"
+                  + (f" ({takvimler})" if ozet.takvim == "otomatik" and takvimler else ""),
+                  file=sys.stderr)
+            print(f"{ozet.toplam} satır: {ozet.cevrilen} çevrildi, {ozet.belirsiz} belirsiz, "
+                  f"profil dışı ya da çözülemedi, {ozet.hatali} hatalı "
+                  f"({ozet.reddedilen} bozuk yapılı).", file=sys.stderr)
+            print(f"Çıktı: {ozet.cikti}", file=sys.stderr)
+            return 1 if ozet.hatali or (a.kati and ozet.belirsiz) else 0
         if a.komut == "bul":
             metin = sys.stdin.read() if a.dosya == "-" else Path(a.dosya).read_text(encoding="utf-8")
             bulgular = bul.tarihleri_bul(metin, profil=a.profil)

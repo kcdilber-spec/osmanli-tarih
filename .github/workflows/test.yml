@@ -34,6 +34,17 @@ jobs:
         shell: bash
         run: PYTHONPATH=src python -m unittest discover -s tests -v
 
+  excel:
+    name: Excel (openpyxl) ve deneme sayfası testleri
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements-dev.txt
+      - run: PYTHONPATH=src python -m unittest tests.test_dosya -v
+
   capraz-denetim:
     name: convertdate ile çapraz denetim (1700-1950)
     runs-on: ubuntu-latest
@@ -62,3 +73,13 @@ jobs:
           cd /tmp
           osmanli-tarih rumi "15 Şubat 1332"
           python -c "import osmanli_tarih as ot; assert str(ot.rumi_to_miladi(1256, 'Mart', 1)) == '1840-03-13'"
+          printf 'no,tarih\n1,15 Şubat 1332\n' > katalog.csv
+          osmanli-tarih dosya katalog.csv
+          grep -q 1917-02-28 katalog-cevrilmis.csv
+      - name: Excel ekiyle kurulu paketi dene
+        run: |
+          python -m pip install "$(ls dist/*.whl)[excel]"
+          cd /tmp
+          python -c "import openpyxl; wb = openpyxl.Workbook(); wb.active.append(['tarih']); wb.active.append(['29/Za/1306']); wb.save('k.xlsx')"
+          osmanli-tarih dosya k.xlsx
+          python -c "import openpyxl; ws = openpyxl.load_workbook('k-cevrilmis.xlsx')['sonuc']; assert ws['C2'].value == '1889-07-27', ws['C2'].value"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "osmanli-tarih"
-version = "0.5.3"
+version = "0.6.0"
 description = "Osmanlı dönemi Hicrî, Rumî ve Malî tarihlerini Miladî takvime çevirir (Ottoman Hijri, Rumi and fiscal date converter)"
 readme = "README.md"
 license = "MIT"
@@ -36,6 +36,10 @@ Homepage = "https://github.com/kcdilber-spec/osmanli-tarih"
 Source = "https://github.com/kcdilber-spec/osmanli-tarih"
 Issues = "https://github.com/kcdilber-spec/osmanli-tarih/issues"
 Changelog = "https://github.com/kcdilber-spec/osmanli-tarih/blob/main/CHANGELOG.md"
+Documentation = "https://github.com/kcdilber-spec/osmanli-tarih/blob/main/README_EN.md"
+
+[project.optional-dependencies]
+excel = ["openpyxl>=3.1"]
 
 [project.scripts]
 osmanli-tarih = "osmanli_tarih.__main__:main"

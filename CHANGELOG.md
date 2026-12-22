@@ -3,10 +3,37 @@
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini,
 sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallarını izler.
 
-## [Yayımlanmamış]
+## [0.6.0] - 2026-12-22
+
+Araştırmacıya açılım: kolay dosya çevirisi, takvimin ay adından bulunması,
+İngilizce belgeler ve tarayıcıda çalışan deneme sayfası. Var olan işlevlerin ve
+komutların (`toplu` dahil) sonuçları değişmedi.
 
 ### Eklenenler
-- Zenodo DOI'leri README'ye (rozet ve atıf örneği) ve CITATION.cff'e eklendi: bütün sürümler için 10.5281/zenodo.25515521, 0.5.3 için 10.5281/zenodo.25515522.
+- `osmanli-tarih dosya katalog.xlsx|csv`: tarih sütunu ve takvim verilmezse
+  kendiliğinden bulunur, çıktı girdinin yanına `<ad>-cevrilmis.<uzantı>` olarak
+  yazılır. Okunması kolay sütun takımı (`--tum-sutunlar` ile bütün kaynak
+  sütunları), Excel çıktısında açıklama sayfası, CSV çıktısında UTF-8 BOM ve
+  varsayılan formül koruması (`--ham` ile kapatılır).
+- Excel (.xlsx) okuma ve yazma, isteğe bağlı `openpyxl` ile:
+  `pip install "osmanli-tarih[excel]"`. Paketin kendisi bağımlılıksız kaldı.
+- `osmanli-tarih cevir "..."`: tek bir tarihin takvimini ay adından bulup çevirir.
+- Python API: `dosya_cevir`, `hucre_cevir`, `otomatik_sonuc`, `csv_metni_cevir`,
+  `DosyaOzet`. Otomatik takvimde 1256 öncesi Jülyen ay adlı tarihler Malî
+  varsayılır ve `belirsiz` işaretlenir; ay adı olmayan hücreler `gecersiz` olur.
+- `README_EN.md`: README'nin İngilizce karşılığı ve terimler sözlüğü.
+- `docs/`: tarayıcıda (Pyodide ile) çalışan deneme sayfası; tek tarih, metindeki
+  tarihler ve CSV dosyası. Paketi PyPI'dan yükler, SHA-256 özetini denetler;
+  veriler tarayıcıdan çıkmaz.
+- `tests/test_dosya.py`: 30 yeni test (Excel testleri openpyxl kuruluysa çalışır).
+- Zenodo DOI'leri README'ye (rozet ve atıf örneği) ve CITATION.cff'e eklendi:
+  bütün sürümler için 10.5281/zenodo.25515521, 0.5.3 için 10.5281/zenodo.25515522.
+- README'de PyPI rozeti.
+
+### Değişenler
+- README'deki İngilizce bölüm kısaltıldı ve `README_EN.md`'ye bağlandı.
+- README'deki Malî yıl etiketleri açıklaması CHANGELOG'daki ifadeyle aynı hale
+  getirildi; kaynak ve doğrulama bilgileri değişmedi.
 
 ## [0.5.3] - 2026-12-21
 
