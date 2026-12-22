@@ -236,17 +236,24 @@ function surumKarsilastir(a, b) {
 
 async function yukle() {
   const istenen = new URLSearchParams(location.search).get("surum");
-  const adres = istenen && /^[0-9][0-9a-z.]*$/i.test(istenen)
-    ? `https://pypi.org/pypi/osmanli-tarih/${istenen}/json`
-    : "https://pypi.org/pypi/osmanli-tarih/json";
+  const pypi = (s) => `https://pypi.org/pypi/osmanli-tarih/${s ? s + "/" : ""}json`;
+  const json = (adres) => fetch(adres, { cache: "no-cache" })
+    .then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const surumu = (b) => b.info.version.split(".").map((x) => parseInt(x, 10));
+  // PyPI'ın "son sürüm" yanıtı önbellekte 15 dakikaya kadar eski kalabilir; o zaman
+  // sayfanın gerektirdiği en düşük sürüm doğrudan istenir.
+  const bilgiAl = async () => {
+    if (istenen && /^[0-9][0-9a-z.]*$/i.test(istenen)) return json(pypi(istenen));
+    const son = await json(pypi(""));
+    return surumKarsilastir(surumu(son), EN_AZ_SURUM) < 0 ? json(pypi(EN_AZ_SURUM.join("."))) : son;
+  };
   const [pyodide, bilgi, demo] = await Promise.all([
     loadPyodide({ indexURL: PYODIDE }),
-    fetch(adres).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-    fetch("demo.py").then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }),
+    bilgiAl(),
+    fetch("demo.py", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }),
   ]);
   const surum = bilgi.info.version;
-  const parca = surum.split(".").map((x) => parseInt(x, 10));
-  if (surumKarsilastir(parca, EN_AZ_SURUM) < 0) throw new Error(METIN[dil].eski(surum));
+  if (surumKarsilastir(surumu(bilgi), EN_AZ_SURUM) < 0) throw new Error(METIN[dil].eski(surum));
   const teker = bilgi.urls.find((u) => u.packagetype === "bdist_wheel");
   const veri = await fetch(teker.url).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
   const ozet = await crypto.subtle.digest("SHA-256", veri);

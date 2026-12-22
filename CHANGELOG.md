@@ -3,6 +3,13 @@
 Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini,
 sürüm numaraları [Anlamsal Sürümleme](https://semver.org/lang/tr/) kurallarını izler.
 
+## [Yayımlanmamış]
+
+### Düzeltilenler
+- Deneme sayfası: PyPI'ın "son sürüm" yanıtı önbellekte eski kaldığında
+  (15 dakikaya kadar) sayfa hata vermek yerine gereken en düşük sürümü (0.6.0)
+  doğrudan yükler; PyPI ve `demo.py` istekleri önbelleği yeniden doğrular.
+
 ## [0.6.0] - 2026-12-22
 
 Araştırmacıya açılım: kolay dosya çevirisi, takvimin ay adından bulunması,
